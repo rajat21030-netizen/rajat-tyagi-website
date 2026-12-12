@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rajat Tyagi</title>
+<script>(function(){var d=document.documentElement,p=null;try{p=localStorage.getItem('motion')}catch(e){}var r=p==='off'||(p!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches);d.classList.add('js');if(r)d.classList.add('rm');window.__rm=r})();</script>
 <meta name="claude:search" content="Cinematic personal website of a PhD student in gravitational-wave physics. Scrolling flies the camera through space toward a live ray-traced black hole, with hyperspace streaks, pinned chapters, scroll-scrubbed text and a final dive to the event horizon. Interactive merger simulator with sound, a ringdown lab with echoes, real LIGO-Virgo events and a sky map of detector timing rings. Dark deep-space look, like a SpaceX launch page or a physicist's interactive portfolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +31,9 @@ input[type=range]{width:100%;margin-top:8px;accent-color:var(--ice);height:28px}
 .js [data-rv].in{opacity:1;transform:none}
 .js [data-clip]{clip-path:inset(14% 8% 14% 8% round 28px);transition:clip-path 1.4s var(--ease)}
 .js [data-clip].in{clip-path:inset(0 0 0 0 round 14px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .wi,.js [data-rv],.js [data-clip]{transform:none;opacity:1;clip-path:none}}
+.js [data-clip].done{clip-path:none}
+html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}
+html.rm .wi,html.rm [data-rv],html.rm [data-clip],html.rm .hero h1 .ch,html.rm .hero p,html.rm .wave{transform:none!important;opacity:1!important;clip-path:none!important}
 </style>
 </head>
 <body>
@@ -43,7 +46,7 @@ input[type=range]{width:100%;margin-top:8px;accent-color:var(--ice);height:28px}
 #pre span{color:var(--mut);font-size:14px}
 #pre s{display:block;width:min(260px,60vw);height:1px;background:var(--line);position:relative;text-decoration:none}#pre s::after{content:"";position:absolute;inset:0;background:var(--ice);transform:scaleX(var(--p,0));transform-origin:0}
 #pre.done i:first-child{transform:translateY(-101%)}#pre.done i:last-of-type{transform:translateY(101%)}#pre.done div{opacity:0}
-#u,#st{position:fixed;inset:0;width:100%;height:100%;display:block}
+#u,#st{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block}
 #u{z-index:-3;background:radial-gradient(circle at 68% 45%,#000 0 8%,#8be4ff40 9%,#0a1a2e 20%,var(--bg) 60%)}#st{z-index:-2;pointer-events:none}
 #veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#000;opacity:0}
 #hud{position:fixed;left:max(5vw,16px);bottom:18px;z-index:15;display:flex;gap:26px;font-size:13px;color:var(--mut);pointer-events:none;transition:opacity .4s}
@@ -59,6 +62,8 @@ nav .links{display:flex;gap:20px;margin-left:auto;overflow-x:auto;scrollbar-widt
 nav .links a{flex:none;color:var(--mut);text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 0;position:relative;transition:color .3s}
 nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--ice);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
 nav .links a:hover,nav .links a.cur{color:var(--ink)}nav .links a:hover::after,nav .links a.cur::after{transform:scaleX(1);transform-origin:left}
+.mot{flex:none;font:500 13px var(--b);color:var(--mut);background:#04091266;border:1px solid var(--line);border-radius:999px;min-height:34px;padding:0 14px;cursor:pointer;transition:color .3s,border-color .3s}
+.mot:hover{color:var(--ink);border-color:var(--ice)}
 @media(max-width:900px){nav .me{display:none}nav .links{margin:0;gap:18px}}
 </style>
 <div id="pre" aria-hidden="true"><i></i><i></i><div><b id="preN">0</b><s></s><span>Rendering spacetime</span></div></div>
@@ -73,6 +78,7 @@ nav .links a:hover,nav .links a.cur{color:var(--ink)}nav .links a:hover::after,n
   <div class="links">
     <a href="#research">Research</a><a href="#merger">Merger</a><a href="#lab">Ringdown lab</a><a href="#detectors">Detectors</a><a href="#path">Path</a><a href="#papers">Publications</a><a href="#contact">Contact</a>
   </div>
+  <button class="mot" id="mot" type="button" aria-pressed="true">Motion on</button>
 </nav>
 
 <style>
@@ -116,7 +122,7 @@ nav .links a:hover,nav .links a.cur{color:var(--ink)}nav .links a:hover::after,n
 #manifesto .pin{position:sticky;top:0;height:100svh;display:grid;align-items:center;padding-inline:max(5vw,16px)}
 #manifesto .pin::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 35% 50%,#040912e0,#04091290 60%,#04091240);pointer-events:none}
 #mtext{position:relative;max-width:1240px;margin:0 auto;font:500 clamp(28px,4.6vw,68px)/1.12 var(--d);letter-spacing:-.035em}
-#mtext span{opacity:.13;transition:opacity .25s}
+#mtext span{opacity:.13}
 #mtext span.hi{color:var(--ice)}
 </style>
 <section id="manifesto" data-name="Orbit">
@@ -427,10 +433,17 @@ footer{position:relative;padding:28px max(5vw,16px);border-top:1px solid #ffffff
 
 <script>
 {
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce=!!window.__rm;
 const fine=matchMedia('(pointer: fine)').matches;
 const $=id=>document.getElementById(id);
 document.documentElement.classList.add('js');
+{const b=$('mot');b.textContent=reduce?'Motion off':'Motion on';b.setAttribute('aria-pressed',String(!reduce));
+  b.onclick=()=>{try{localStorage.setItem('motion',reduce?'on':'off')}catch(e){}location.reload()}}
+/* cached element sizes (avoids forcing layout every frame) */
+const SZ=new WeakMap();const szRO=new ResizeObserver(es=>{for(const e of es)SZ.set(e.target,[e.contentRect.width,e.contentRect.height])});
+const sz=c=>{let s=SZ.get(c);if(!s){s=[c.clientWidth,c.clientHeight];SZ.set(c,s);szRO.observe(c)}return s};
+const setTxt=(el,v)=>{if(el._t!==v){el._t=v;el.textContent=v}};
+const setSt=(el,k,v)=>{const c='_s'+k;if(el[c]!==v){el[c]=v;k[0]==='-'?el.style.setProperty(k,v):el.style[k]=v}};
 $('yr').textContent=new Date().getFullYear();
 const MS=4.925491e-6; // solar mass in seconds
 const fmt=(v,p)=>v.toLocaleString('en-IN',{maximumFractionDigits:p,minimumFractionDigits:p});
@@ -452,22 +465,29 @@ document.querySelectorAll('[data-split]').forEach(el=>{let i=0;el.innerHTML=el.t
 {let i=0;document.querySelectorAll('[data-letters]').forEach(el=>{el.innerHTML=[...el.textContent].map(c=>`<span class="ch" style="--i:${i++}">${c}</span>`).join('')})}
 const countUp=el=>{const to=+el.dataset.count,dp=+el.dataset.dp,t0=performance.now(),D=1800;
   const f=now=>{const p=clamp((now-t0)/D),e=1-Math.pow(2,-10*p);el.textContent=fmt(to*e,dp);if(p<1)requestAnimationFrame(f)};reduce?el.textContent=fmt(to,dp):requestAnimationFrame(f)};
-const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(countUp);rvIO.unobserve(e.target)}),{threshold:.15,rootMargin:'0px 0px -5% 0px'});
+const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');
+  if(e.target.hasAttribute('data-clip'))e.target.addEventListener('transitionend',ev=>{if(ev.target===e.target&&ev.propertyName==='clip-path')e.target.classList.add('done')});e.target.querySelectorAll('[data-count]').forEach(countUp);rvIO.unobserve(e.target)}),{threshold:.15,rootMargin:'0px 0px -5% 0px'});
 document.querySelectorAll('[data-split],[data-rv],[data-clip]').forEach(el=>rvIO.observe(el));
 
 /* ---------- WebGL helper ---------- */
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-const mkGL=(cv,fs,names)=>{
-  const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+const GPU={soft:false};
+const mkGL=(cv,fs,names,budget)=>{
+  const gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});if(!gl)return null;
+  try{const ex=gl.getExtension('WEBGL_debug_renderer_info'),rn=ex?String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)):'';if(/swiftshader|llvmpipe|software|basic render/i.test(rn))GPU.soft=true}catch(e){}
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
   const v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return null;
   const pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
   gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  const o={gl,U:{},scale:Math.min(devicePixelRatio||1,1.5)*.6,slow:0};names.forEach(k=>o.U[k]=gl.getUniformLocation(pr,k));
-  o.size=()=>{cv.width=Math.max(1,cv.clientWidth*o.scale|0);cv.height=Math.max(1,cv.clientHeight*o.scale|0);gl.viewport(0,0,cv.width,cv.height)};
+  const o={gl,U:{},q:.85,ema:16,acc:0,cw:1,ch:1};names.forEach(k=>o.U[k]=gl.getUniformLocation(pr,k));
+  // render a fixed pixel budget (not the full retina resolution) and let CSS upscale it; q adapts to the frame rate
+  o.size=()=>{o.cw=cv.clientWidth||1;o.ch=cv.clientHeight||1;const B=GPU.soft?Math.min(budget,6e4):budget;
+    const s=Math.min(Math.min(devicePixelRatio||1,1.5),Math.sqrt(B/(o.cw*o.ch)))*o.q;
+    const W=Math.max(1,o.cw*s|0),H=Math.max(1,o.ch*s|0);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,cv.width,cv.height)};
   o.size();o.ro=new ResizeObserver(o.size);o.ro.observe(cv);
-  o.adapt=dt=>{if(dt>40&&o.scale>.3){if(++o.slow>20){o.scale*=.82;o.size();o.slow=0}}else o.slow=Math.max(0,o.slow-1)};
+  o.adapt=dt=>{o.ema+=(dt-o.ema)*.06;o.acc+=dt;if(o.acc<1000)return;o.acc=0;
+    if(o.ema>21&&o.q>.35){o.q=Math.max(.35,o.q*.8);o.size()}else if(o.ema<17.6&&o.q<1){o.q=Math.min(1,o.q*1.1);o.size()}};
   return o;
 };
 const NOISE=`float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -502,11 +522,11 @@ void main(){
     vec3 vd=normalize(vec3(-p.z,0.,p.x))*sqrt(.5/dr);float g=pow(1./(1.-dot(vd,normalize(vel))*1.15),3.);
     vec3 em=mix(vec3(.12,.32,.9),vec3(.75,.93,1.),clamp(4./dr,0.,1.)*clamp(g*.6,0.,1.4));
     col+=tr*em*fall*(.35+s*1.1)*g*(1.6/pow(dr/3.,1.3))*.55;tr*=1.-clamp(fall*(.55+s*.3),0.,.85);}}
-  pos=np;if(r>60.&&dot(pos,vel)>0.)break;}
+  pos=np;if(r>12.&&dot(pos,vel)>0.)break;}
  if(!hit)col+=tr*sky(normalize(vel));
  col+=vec3(.55,.88,1.)*exp(-pow((minr-1.52)*15.,2.))*(.16+P*1.5)*tr*(hit?0.:1.);
  col*=X;col=1.-exp(-col*1.35);col=pow(col,vec3(.9));vec2 v=gl_FragCoord.xy/R-.5;col*=1.-dot(v,v)*.6;
- gl_FragColor=vec4(col,1.);}`,['R','T','Ms','P','O','Z','Cam','X']);
+ gl_FragColor=vec4(col,1.);}`,['R','T','Ms','P','O','Z','Cam','X'],fine?7e5:3.2e5);
 
 /* camera choreography: one keyframe per chapter [distance, elevation, x-offset, exposure] */
 const KEYS=[['top',24,.10,.30,1],['manifesto',17,.62,0,1],['warp',14,.22,-.3,.9],['research',10.5,.025,0,1.05],['numbers',13,-.34,.26,1],['inst',11,.2,0,1],['path',9,.34,-.28,1],['papers',7,.14,.28,1],['contact',6,.1,0,1],['contactEnd',1.12,.03,0,.85]];
@@ -523,17 +543,17 @@ let mx=0,my=0,tx=0,ty=0;
 addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
 const drawUni=(t,dt,y)=>{const [d,e,ox,x]=camTarget(y),k=1-Math.pow(.001,dt/1000);
   cam.d+=(d-cam.d)*k;cam.e+=(e-cam.e)*k;cam.ox+=(ox-cam.ox)*k;cam.x+=(x-cam.x)*k;
-  if(!UNI)return;const {gl,U}=UNI,cv=gl.canvas;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
-  const wide=cv.clientWidth/cv.clientHeight>1.15;
+  if(!UNI)return;const {gl,U}=UNI,cv=gl.canvas;const km=1-Math.pow(.96,dt/16.7);mx+=(tx-mx)*km;my+=(ty-my)*km;
+  const ar=UNI.cw/UNI.ch,wide=ar>1.15;
   gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform2f(U.Ms,mx,my);gl.uniform1f(U.P,pulse);
-  gl.uniform2f(U.O,wide?cam.ox*Math.min(1.3,cv.clientWidth/cv.clientHeight/1.4):0,wide?.03:.12);gl.uniform1f(U.Z,wide?1:1.4);
+  gl.uniform2f(U.O,wide?cam.ox*Math.min(1.3,ar/1.4):0,wide?.03:.12);gl.uniform1f(U.Z,wide?1:1.4);
   gl.uniform3f(U.Cam,cam.d,cam.e,.35+t*.012+y/innerHeight*.11);gl.uniform1f(U.X,cam.x);
-  gl.drawArrays(gl.TRIANGLES,0,3);UNI.adapt(dt)};
+  gl.drawArrays(gl.TRIANGLES,0,3)};
 
 /* ---------- Hyperspace streaks: length and brightness follow scroll speed ---------- */
 const st=$('st'),sx2=st.getContext('2d');let vel=0;
 const SP=Array.from({length:230},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
-const drawStreaks=dt=>{const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,2);
+const drawStreaks=dt=>{const [w,h]=sz(st),dp=Math.min(devicePixelRatio||1,1.25);
   if(st.width!==Math.round(w*dp)||st.height!==Math.round(h*dp)){st.width=Math.round(w*dp);st.height=Math.round(h*dp)}
   sx2.setTransform(dp,0,0,dp,0,0);sx2.clearRect(0,0,w,h);
   const wide=w/h>1.15,cx=w/2+(wide?cam.ox*Math.min(1.3,w/h/1.4)*h:0),cy=h/2-(wide?.03:.12)*h,F=Math.max(w,h)*.35;
@@ -547,7 +567,7 @@ const drawStreaks=dt=>{const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelR
 
 /* ---------- Hero waveform ---------- */
 const gw=$('gw');
-const fit=c=>{const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h]};
+const fit=c=>{const [w,h]=sz(c),d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h]};
 const sig=t=>{if(t<0){const u=-t+.004;return Math.min(1,.18*Math.pow(u,-.25))*Math.cos(-190*Math.pow(u,.625))}
   return Math.min(1,.18*Math.pow(.004,-.25))*Math.exp(-t/.035)*Math.cos(-190*Math.pow(.004,.625)+t*260)};
 const scopeLine=(x,w,h,f,cx,col)=>{const mid=h/2;x.lineWidth=1.4;x.lineJoin='round';
@@ -559,24 +579,30 @@ const drawGW=ph=>{const [x,w,h]=fit(gw);scopeLine(x,w,h,p=>sig(-1+1.35*p/w),ph*w
 const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight))};
 const mt=$('mtext');mt.innerHTML=mt.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ');const mw=[...mt.children];
 const track=$('track'),pans=[...track.querySelectorAll('.pan:not(.intro)')];
-const finH=$('finH'),finT=$('finTail'),veil=$('veil'),rail=$('rail');
+const panParts=pans.map(pn=>({g:pn.querySelector('[pathLength]'),c:[...pn.querySelectorAll('circle')]}));
+const finH=$('finH'),finT=$('finTail'),veil=$('veil'),rail=$('rail'),hR=$('hR'),hC=$('hC'),hS=$('hS'),barEl=$('bar'),navEl=$('nav');
 const sections=[...document.querySelectorAll('[data-name]')],navA=[...document.querySelectorAll('nav .links a')];
-let lastY=scrollY,navHide=false,curId='top';
-const chapters=(y,dt)=>{const vh=innerHeight;
-  {const p=prog($('manifesto')),lit=p*1.25*mw.length;mw.forEach((s,i)=>s.style.opacity=clamp(lit-i,.13,1))}
-  if(innerWidth>760){const p=prog($('research'));track.style.transform=`translate3d(${-p*(track.scrollWidth-innerWidth)}px,0,0)`}else track.style.transform='';
-  pans.forEach(pn=>{const r=pn.getBoundingClientRect(),q=clamp(1-(r.left-innerWidth*.15)/(innerWidth*.7));const g=pn.querySelector('[pathLength]');if(g)g.style.strokeDashoffset=1-ss(q);
-    const c=pn.querySelectorAll('circle');c.forEach((o,i)=>o.style.transform=`translateY(${(1-ss(clamp(q*1.4-i*.15)))*40}px)`)});
-  {const r=rail.parentNode.getBoundingClientRect();rail.style.setProperty('--p',clamp((vh*.85-r.top)/(vh*.55)))}
-  {const p=prog($('contact')),a=ss(clamp(p/.45));finH.style.transform=`scale(${.72+.28*a}) translateY(${(1-a)*60}px)`;finH.style.opacity=.15+.85*a;
-    const b=ss(clamp((p-.35)/.25));finT.style.opacity=b;finT.style.transform=`translateY(${(1-b)*30}px)`;veil.style.opacity=clamp((p-.86)/.14)*.75}
-  // HUD + progress
-  const r=cam.d*2,cl=Math.sqrt(Math.max(0,1-1/cam.d))*100;$('hR').textContent=fmt(r,1)+' M';$('hC').textContent=fmt(cl,1)+'%';
-  $('bar').style.setProperty('--p',clamp(y/(document.documentElement.scrollHeight-vh)));
-  let cur=sections[0];for(const s of sections){const b=s.getBoundingClientRect();if(b.top<=vh*.5&&b.bottom>vh*.5){cur=s;break}}
-  $('hS').textContent=cur.dataset.name;curId=cur.id;navA.forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+cur.id));
+/* geometry is measured once (and on resize), never inside the frame loop */
+const GEO={vh:innerHeight,secs:[],pans:[]};
+const absR=el=>{const r=el.getBoundingClientRect();return {top:r.top+scrollY,left:r.left+scrollX,h:r.height,w:r.width}};
+let lastY=scrollY,navHide=false,curId='top',curName='';
+const chapters=(y,dt)=>{const vh=GEO.vh,W=innerWidth,P=g=>clamp((y-g.top)/Math.max(1,g.h-vh));
+  {const lit=P(GEO.man)*1.25*mw.length;for(let i=0;i<mw.length;i++){const o=Math.round(clamp(lit-i,.13,1)*100);if(mw[i]._o!==o){mw[i]._o=o;mw[i].style.opacity=o/100}}}
+  if(W>760){const tx=-P(GEO.res)*(GEO.trackW-W);setSt(track,'transform',`translate3d(${tx.toFixed(1)}px,0,0)`);
+    panParts.forEach((pp,j)=>{const q=Math.round(clamp(1-(GEO.pans[j]+tx-W*.15)/(W*.7))*500)/500;if(pp._q===q)return;pp._q=q;
+      if(pp.g)pp.g.style.strokeDashoffset=1-ss(q);pp.c.forEach((o,i)=>o.style.transform=`translateY(${(1-ss(clamp(q*1.4-i*.15)))*40}px)`)})}
+  else if(track._stransform!==''){setSt(track,'transform','');panParts.forEach(pp=>{pp._q=1;if(pp.g)pp.g.style.strokeDashoffset=0;pp.c.forEach(o=>o.style.transform='')})}
+  setSt(rail,'--p',clamp((vh*.85-(GEO.rail.top-y))/(vh*.55)).toFixed(3));
+  {const p=P(GEO.con),a=ss(clamp(p/.45));setSt(finH,'transform',`scale(${(.72+.28*a).toFixed(4)}) translateY(${((1-a)*60).toFixed(1)}px)`);setSt(finH,'opacity',(.15+.85*a).toFixed(3));
+    const b=ss(clamp((p-.35)/.25));setSt(finT,'opacity',b.toFixed(3));setSt(finT,'transform',`translateY(${((1-b)*30).toFixed(1)}px)`);setSt(veil,'opacity',(clamp((p-.86)/.14)*.75).toFixed(3))}
+  // HUD + progress (only touch the DOM when a value actually changes)
+  const r=cam.d*2,cl=Math.sqrt(Math.max(0,1-1/cam.d))*100;setTxt(hR,fmt(r,1)+' M');setTxt(hC,fmt(cl,1)+'%');
+  setSt(barEl,'--p',clamp(y/Math.max(1,GEO.docH-vh)).toFixed(3));
+  let cur=GEO.secs[0];for(const g of GEO.secs){const t=g.top-y;if(t<=vh*.5&&t+g.h>vh*.5){cur=g;break}}
+  if(cur&&cur.s.id!==curName){curName=cur.s.id;setTxt(hS,cur.s.dataset.name);navA.forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+cur.s.id))}
+  if(cur)curId=cur.s.id;
   // nav hides on the way down, returns on the way up
-  const dy=y-lastY;if(Math.abs(dy)>4){const h=dy>0&&y>200;if(h!==navHide){navHide=h;$('nav').classList.toggle('hide',h)}}
+  const dy=y-lastY;if(Math.abs(dy)>4){const h=dy>0&&y>200;if(h!==navHide){navHide=h;navEl.classList.toggle('hide',h)}}
   vel+=(Math.abs(dy)*16/Math.max(dt,1)-vel)*.12;lastY=y};
 
 /* ---------- Pointer ring and magnetic buttons ---------- */
@@ -596,23 +622,32 @@ if(reduce){openUp()}else{const t0=performance.now(),D=1500;const f=now=>{const p
 /* ---------- Warped text (point-lens deflection of each letter) ---------- */
 const field=$('field'),wt=$('wtext'),hole=$('hole');
 wt.innerHTML=wt.textContent.trim().split(/\s+/).map(w=>'<span class="w">'+[...w].map(c=>'<span class="c">'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('')+'</span>').join(' ');
-const letters=[...wt.querySelectorAll('.c')];let LP=[],TE=60,hx=-999,hy=0,px=null,py=null;
-const measure=()=>{letters.forEach(l=>l.style.transform='');const fr=field.getBoundingClientRect();
+const letters=[...wt.querySelectorAll('.c')];let LP=[],TE=60,hx=-999,hy=0,px=null,py=null,lhx=-1e9,lhy=0;
+const measure=()=>{lhx=-1e9;letters.forEach(l=>{l.style.transform='';l._w=0});const fr=field.getBoundingClientRect();
   LP=letters.map(l=>{const r=l.getBoundingClientRect();return [r.left+r.width/2-fr.left,r.top+r.height/2-fr.top]});
   TE=Math.max(44,Math.min(110,fr.width*.085));const rs=TE*.55;hole.style.width=hole.style.height=2*rs+'px';hole.dataset.rs=rs};
 const wRO=new ResizeObserver(measure);wRO.observe(field);document.fonts&&document.fonts.ready.then(measure);
-field.addEventListener('pointermove',e=>{const r=field.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top});
+field.addEventListener('pointermove',e=>{const F=GEO.field;px=e.clientX-(F.left-scrollX);py=e.clientY-(F.top-scrollY)});
 field.addEventListener('pointerleave',()=>{px=py=null});
-const drawWarp=(snap)=>{const fr=field.getBoundingClientRect(),vh=innerHeight;
-  let x,y;if(px!==null){x=px;y=py}else{const p=Math.min(1,Math.max(0,(vh-fr.top)/(vh+fr.height)));x=fr.width*(.08+.84*p);y=fr.height*(.5+.32*Math.sin(p*Math.PI*2.2))}
+const drawWarp=(snap)=>{if(LP.length!==letters.length)return; // not measured yet: skip instead of throwing
+  const F=GEO.field,vh=GEO.vh,ft=F.top-scrollY;
+  let x,y;if(px!==null){x=px;y=py}else{const p=clamp((vh-ft)/(vh+F.h));x=F.w*(.08+.84*p);y=F.h*(.5+.32*Math.sin(p*Math.PI*2.2))}
   if(snap||hx<-900){hx=x;hy=y}else{hx+=(x-hx)*.08;hy+=(y-hy)*.08}
+  if(!snap&&Math.abs(hx-lhx)<.05&&Math.abs(hy-lhy)<.05)return;lhx=hx;lhy=hy;
   const rs=+hole.dataset.rs||30;hole.style.transform=`translate(${hx-rs}px,${hy-rs}px)`;
   const T2=TE*TE;
   for(let i=0;i<letters.length;i++){const bx=LP[i][0]-hx,by=LP[i][1]-hy,b=Math.hypot(bx,by)||.01;
     const th=(b+Math.sqrt(b*b+4*T2))/2,k=th/b;
     if(k-1<.004){if(letters[i]._w){letters[i].style.transform='';letters[i]._w=0}continue}
     const s=Math.min(k,3.2)-1,tx=-by/b,ty=bx/b,c=s*tx*ty;
-    letters[i].style.transform=`matrix(${1+s*tx*tx},${c},${c},${1+s*ty*ty},${bx*(k-1)},${by*(k-1)})`;letters[i]._w=1}};
+    letters[i].style.transform=`matrix(${(1+s*tx*tx).toFixed(4)},${c.toFixed(4)},${c.toFixed(4)},${(1+s*ty*ty).toFixed(4)},${(bx*(k-1)).toFixed(2)},${(by*(k-1)).toFixed(2)})`;letters[i]._w=1}};
+measure();
+
+/* ---------- Geometry cache ---------- */
+const geo=()=>{GEO.vh=innerHeight;GEO.man=absR($('manifesto'));GEO.res=absR($('research'));GEO.con=absR($('contact'));
+  GEO.rail=absR(rail.parentNode);GEO.inst=absR($('inst'));GEO.field=absR(field);GEO.trackW=track.scrollWidth;
+  GEO.pans=pans.map(p=>p.offsetLeft);GEO.secs=sections.map(s=>({s,...absR(s)}));GEO.docH=document.documentElement.scrollHeight};
+geo();addEventListener('resize',geo);new ResizeObserver(geo).observe(document.body);document.fonts&&document.fonts.ready.then(()=>{geo();layout();measure()});
 
 /* ---------- Merger simulator ---------- */
 const MCV=mkGL($('mcv'),`precision highp float;
@@ -633,7 +668,8 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*Sc;
  c*=smoothstep(0.,.08,s);
  c+=vec3(.55,.88,1.)*exp(-pow((r1/A.w-1.07)*10.,2.))*(.35+P*1.3)*step(0.,s);
  if(B.w>0.)c+=vec3(.55,.88,1.)*exp(-pow((r2/B.w-1.07)*10.,2.))*(.35+P*1.3)*step(0.,s);
- c=1.-exp(-c*1.4);gl_FragColor=vec4(c,1.);}`,['R','A','B','P','Sc']);
+ c=1.-exp(-c*1.4);gl_FragColor=vec4(c,1.);}`,['R','A','B','P','Sc'],fine?5e5:2.5e5);
+if(MCV)MCV.q=1;const mwave=$('mwave');
 const G={};
 const iscoE=a=>{const z1=1+Math.cbrt(1-a*a)*(Math.cbrt(1+a)+Math.cbrt(1-a)),z2=Math.sqrt(3*a*a+z1*z1),r=3+z2-Math.sign(a)*Math.sqrt((3-z1)*(3+z1+2*z2));return Math.sqrt(1-2/(3*r))};
 const remnant=(ma,mb,ca,cb)=>{ // returns final mass fraction, final spin
@@ -667,8 +703,8 @@ const drawMerger=(dt)=>{
       gl.uniform4f(U.A,r1*c,r1*s,3.4*Math.sqrt(G.m1/M),2.5*G.m1/M);gl.uniform4f(U.B,-r2*c,-r2*s,3.4*Math.sqrt(G.m2/M),2.5*G.m2/M)}
     else{const u=G.t-G.tm,wob=1+.08*Math.exp(-u/G.tau)*Math.cos(G.w*u);
       gl.uniform4f(U.A,0,0,3.4*Math.sqrt(G.mf),2.5*G.mf*wob);gl.uniform4f(U.B,0,0,0,0)}
-    gl.drawArrays(gl.TRIANGLES,0,3);MCV.adapt(dt)}
-  const [x,w,h]=fit($('mwave'));const t0=Math.max(0,G.tm-300),t1=G.tm+70*G.mf;
+    if(MCV.q!==1){MCV.q=1;MCV.size()}gl.drawArrays(gl.TRIANGLES,0,3)}
+  const [x,w,h]=fit(mwave);const t0=Math.max(0,G.tm-300),t1=G.tm+70*G.mf;
   scopeLine(x,w,h,p=>hM(t0+(t1-t0)*p/w)*.95,Math.max(0,Math.min(w,(G.t-t0)/(t1-t0)*w)),'#8be4ff');
 };
 ['m1','m2','c1','c2'].forEach(id=>$(id).addEventListener('input',derive));
@@ -791,24 +827,25 @@ $('events').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 
 /* ---------- Main loop ---------- */
-let last=performance.now(),cyc=0,wasPre=true,hudOff=false;
-const inst=$('inst');
+let last=performance.now(),lastU=-1e9,cyc=0,wasPre=true,hudOff=false;
+const hud=$('hud');
+const frame=(now,dt)=>{const y=scrollY,vh=GEO.vh;
+  chapters(y,dt);
+  const it=GEO.inst.top-y,ib=it+GEO.inst.h,covered=it<=0&&ib>=vh;
+  if(vis.top){cyc=(cyc+dt/7000)%1;const tn=-1+1.35*cyc;if(wasPre&&tn>=0)pulse=1;wasPre=tn<0;drawGW(cyc)}
+  pulse*=Math.pow(.5,dt/700);
+  if(!covered){ // the ray-traced sky is capped at ~60 fps even on 120 Hz screens
+    if(now-lastU>=12){drawUni(now/1000,Math.min(100,now-lastU),y);lastU=now;if(UNI)UNI.adapt(dt)}
+    drawStreaks(dt)}
+  const inInst=(it<vh*.5&&ib>vh*.5)||(innerWidth<=700&&!['top','manifesto','contact'].includes(curId));if(inInst!==hudOff){hudOff=inInst;hud.style.opacity=inInst?0:1}
+  if(vis.warp)drawWarp(false);
+  if(vis.merger)drawMerger(dt);
+  if(fine)drawRing()};
 const loop=now=>{const dt=Math.min(100,now-last);last=now;
-  if(lenis)lenis.raf(now);
-  if(!document.hidden){const y=scrollY;
-    chapters(y,dt);
-    const ir=inst.getBoundingClientRect(),covered=ir.top<=0&&ir.bottom>=innerHeight;
-    if(vis.top){cyc=(cyc+dt/7000)%1;const tn=-1+1.35*cyc;if(wasPre&&tn>=0)pulse=1;wasPre=tn<0;drawGW(cyc)}
-    pulse*=Math.pow(.5,dt/700);
-    if(!covered){drawUni(now/1000,dt,y);drawStreaks(dt)}
-    const inInst=(ir.top<innerHeight*.5&&ir.bottom>innerHeight*.5)||(innerWidth<=700&&!['top','manifesto','contact'].includes(curId));if(inInst!==hudOff){hudOff=inInst;$('hud').style.opacity=inInst?0:1}
-    if(vis.warp)drawWarp(false);
-    if(vis.merger)drawMerger(dt);
-    if(fine)drawRing();
-  }
+  try{if(lenis)lenis.raf(now);if(!document.hidden)frame(now,dt)}catch(e){console.error(e)} // one bad frame must never stop the animation
   requestAnimationFrame(loop)};
-if(reduce){cyc=.78;G.t=G.tm*.9;const still=()=>{const y=scrollY;chapters(y,16);cam.d=camTarget(y)[0];drawGW(cyc);drawUni(8,1000,y);measure();hx=-999;px=null;drawWarp(true);drawMerger(0)};
-  setTimeout(still,50);addEventListener('resize',still);addEventListener('scroll',()=>requestAnimationFrame(still),{passive:true})}
+if(reduce){cyc=.78;G.t=G.tm*.9;const still=()=>{const y=scrollY;chapters(y,16);cam.d=camTarget(y)[0];drawGW(cyc);drawUni(8,1000,y);hx=-999;px=null;drawWarp(true);drawMerger(0)};
+  setTimeout(still,50);addEventListener('resize',()=>{measure();still()});addEventListener('scroll',()=>requestAnimationFrame(still),{passive:true})}
 else requestAnimationFrame(loop);
 }
 </script>
