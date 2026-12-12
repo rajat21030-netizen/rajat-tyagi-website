@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rajat Tyagi</title>
+<meta name="claude:search" content="Cinematic personal website of a PhD student in gravitational-wave physics. Scrolling flies the camera through space toward a live ray-traced black hole, with hyperspace streaks, pinned chapters, scroll-scrubbed text and a final dive to the event horizon. Interactive merger simulator with sound, a ringdown lab with echoes, real LIGO-Virgo events and a sky map of detector timing rings. Dark deep-space look, like a SpaceX launch page or a physicist's interactive portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;500;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Night sky in both themes. ground #040912, support #0a1626, ink #e9f1f7, muted #8ea3b6, accent ice #8be4ff, rose #ff8fa8 only for beyond-GR signals. */
+:root{color-scheme:dark;--bg:#040912;--bg2:#0a1626;--line:#18304a;--ink:#e9f1f7;--mut:#8ea3b6;--ice:#8be4ff;--rose:#ff8fa8;--d:'Unbounded',system-ui,sans-serif;--b:'Hanken Grotesk',system-ui,sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:72px}html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;background:transparent;color:var(--ink);font:17px/1.6 var(--b);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--ice)}a:focus-visible,button:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:4px}
+h2{font:500 clamp(32px,5vw,64px)/1.02 var(--d);letter-spacing:-.03em;margin:0 0 20px}
+.band{padding-block:clamp(72px,10vw,150px);padding-inline:max(5vw,16px);position:relative}.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mut);max-width:62ch;margin:0 0 40px}.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--ice);color:var(--ice);background:none;text-decoration:none;font:500 15px var(--b);white-space:nowrap;cursor:pointer;transition:background .25s,color .25s}
+.btn:hover,.btn.solid{background:var(--ice);color:#040912}.btn.solid:hover{background:#fff}
+label{display:block;font-size:15px;color:var(--mut)}label b{float:right;color:var(--ink);font-weight:500}
+input[type=range]{width:100%;margin-top:8px;accent-color:var(--ice);height:28px}
+/* reveal engine: works without JS; JS adds .js and .in */
+.wm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}.wi{display:inline-block}
+.js .wi{transform:translateY(110%) rotate(4deg);transform-origin:0 100%;transition:transform 1.1s var(--ease) calc(var(--i,0)*45ms)}
+.js .in .wi,.js .in.wi{transform:none}
+.js [data-rv]{opacity:0;transform:translateY(48px);transition:opacity 1s var(--ease) var(--dl,0s),transform 1.2s var(--ease) var(--dl,0s)}
+.js [data-rv].in{opacity:1;transform:none}
+.js [data-clip]{clip-path:inset(14% 8% 14% 8% round 28px);transition:clip-path 1.4s var(--ease)}
+.js [data-clip].in{clip-path:inset(0 0 0 0 round 14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .wi,.js [data-rv],.js [data-clip]{transform:none;opacity:1;clip-path:none}}
+</style>
+</head>
+<body>
+
+<style>
+#pre{position:fixed;inset:0;z-index:100;pointer-events:none}
+#pre i{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform 1.3s var(--ease)}#pre i:first-child{top:0}#pre i:last-of-type{bottom:0}
+#pre div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;transition:opacity .5s}
+#pre b{font:200 clamp(64px,14vw,180px)/1 var(--d);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#pre span{color:var(--mut);font-size:14px}
+#pre s{display:block;width:min(260px,60vw);height:1px;background:var(--line);position:relative;text-decoration:none}#pre s::after{content:"";position:absolute;inset:0;background:var(--ice);transform:scaleX(var(--p,0));transform-origin:0}
+#pre.done i:first-child{transform:translateY(-101%)}#pre.done i:last-of-type{transform:translateY(101%)}#pre.done div{opacity:0}
+#u,#st{position:fixed;inset:0;width:100%;height:100%;display:block}
+#u{z-index:-3;background:radial-gradient(circle at 68% 45%,#000 0 8%,#8be4ff40 9%,#0a1a2e 20%,var(--bg) 60%)}#st{z-index:-2;pointer-events:none}
+#veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#000;opacity:0}
+#hud{position:fixed;left:max(5vw,16px);bottom:18px;z-index:15;display:flex;gap:26px;font-size:13px;color:var(--mut);pointer-events:none;transition:opacity .4s}
+#hud b{display:block;color:var(--ink);font:500 15px var(--d);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#bar{position:fixed;right:max(5vw,16px);bottom:24px;z-index:15;width:120px;height:1px;background:#ffffff22;pointer-events:none}#bar::after{content:"";position:absolute;inset:0;background:var(--ice);transform:scaleX(var(--p,0));transform-origin:0}
+#ring{position:fixed;left:0;top:0;z-index:90;width:36px;height:36px;margin:-18px 0 0 -18px;border:1px solid #8be4ff99;border-radius:50%;pointer-events:none;opacity:0;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),opacity .3s,background .3s}
+#ring.on{opacity:1}#ring.big{width:70px;height:70px;margin:-35px 0 0 -35px;background:#8be4ff14}
+@media(max-width:700px){#hud{gap:16px}#hud .x{display:none}#bar{width:70px}}
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:24px;padding:16px max(5vw,16px);background:linear-gradient(#040912cc,#04091200);transition:transform .6s var(--ease)}
+nav.hide{transform:translateY(-110%)}
+nav .me{font:600 15px var(--d);color:var(--ink);text-decoration:none;flex:none}
+nav .links{display:flex;gap:20px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav .links a{flex:none;color:var(--mut);text-decoration:none;font-size:15px;white-space:nowrap;padding:10px 0;position:relative;transition:color .3s}
+nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:1px;background:var(--ice);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+nav .links a:hover,nav .links a.cur{color:var(--ink)}nav .links a:hover::after,nav .links a.cur::after{transform:scaleX(1);transform-origin:left}
+@media(max-width:900px){nav .me{display:none}nav .links{margin:0;gap:18px}}
+</style>
+<div id="pre" aria-hidden="true"><i></i><i></i><div><b id="preN">0</b><s></s><span>Rendering spacetime</span></div></div>
+<canvas id="u" aria-label="Black hole rendered live; the camera moves toward it as you scroll"></canvas>
+<canvas id="st" aria-hidden="true"></canvas>
+<div id="veil"></div>
+<div id="ring" aria-hidden="true"></div>
+<div id="hud" aria-hidden="true"><div>Distance<b id="hR">44.0 M</b></div><div>Your clock rate<b id="hC">97.7%</b></div><div class="x">Chapter<b id="hS">Approach</b></div></div>
+<div id="bar" aria-hidden="true"></div>
+<nav id="nav">
+  <a class="me" href="#top">Rajat Tyagi</a>
+  <div class="links">
+    <a href="#research">Research</a><a href="#merger">Merger</a><a href="#lab">Ringdown lab</a><a href="#detectors">Detectors</a><a href="#path">Path</a><a href="#papers">Publications</a><a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<style>
+#top{position:relative;min-height:100svh;display:grid;align-items:end}
+#top::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#040912 0%,#040912a0 30%,#04091200 60%),linear-gradient(0deg,#040912 0%,#04091200 28%);pointer-events:none}
+.hero{position:relative;padding:0 max(5vw,16px) 64px;max-width:1240px;margin:0 auto;width:100%}
+.hero h1{font:200 clamp(52px,11vw,150px)/.9 var(--d);letter-spacing:-.055em;margin:0 0 26px}
+.hero h1 span{display:block;font-weight:700}
+.hero h1 .ch{display:inline-block}
+.js .hero h1 .ch{transform:translateY(105%);opacity:0;transition:transform 1.4s var(--ease) calc(var(--i)*55ms + .2s),opacity .8s calc(var(--i)*55ms + .2s)}
+.go .hero h1 .ch{transform:none;opacity:1}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.1em}
+.hero p{margin:0;max-width:44ch;color:#c9d7e3;font-size:clamp(17px,1.6vw,21px)}
+.hero .where{margin-top:14px;color:var(--mut);font-size:15px}
+.js .hero p{opacity:0;transform:translateY(20px);transition:opacity 1.2s var(--ease) 1.1s,transform 1.2s var(--ease) 1.1s}.js .hero .where{transition-delay:1.3s}
+.go .hero p{opacity:1;transform:none}
+.wave{margin-top:clamp(28px,5vh,56px)}
+.js .wave{opacity:0;transition:opacity 1.5s 1.6s}.go .wave{opacity:1}
+#gw{display:block;width:100%;height:84px}
+.wave small{display:block;position:relative;height:20px;color:var(--mut);font-size:13px;margin-top:6px}.wave small span{position:absolute;top:0}.wave small span:nth-child(2){left:74%;transform:translateX(-50%)}.wave small span:last-child{right:0}
+.cue{position:absolute;right:max(5vw,16px);bottom:150px;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--mut);font-size:13px;writing-mode:vertical-rl}
+.cue::after{content:"";width:1px;height:70px;background:linear-gradient(var(--ice),transparent);animation:drip 2.2s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:760px){#top::before{background:linear-gradient(0deg,#040912 0%,#040912d0 42%,#04091200 72%)}.cue{display:none}}
+</style>
+<header id="top" data-name="Approach">
+  <div class="hero">
+    <h1><span class="ln" data-letters>Rajat</span><span class="ln" data-letters>Tyagi</span></h1>
+    <p>I study how black holes ring after they collide, and what that ringing could reveal about gravity beyond Einstein.</p>
+    <p class="where">PhD student at the Indian Institute of Astrophysics, Bengaluru</p>
+    <div class="wave">
+      <canvas id="gw" aria-label="Animated gravitational-wave signal: inspiral, merger and ringdown"></canvas>
+      <small><span>Inspiral</span><span>Merger</span><span>Ringdown</span></small>
+    </div>
+  </div>
+  <div class="cue">Scroll to fall in</div>
+</header>
+
+<style>
+#manifesto{height:260vh}
+#manifesto .pin{position:sticky;top:0;height:100svh;display:grid;align-items:center;padding-inline:max(5vw,16px)}
+#manifesto .pin::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 35% 50%,#040912e0,#04091290 60%,#04091240);pointer-events:none}
+#mtext{position:relative;max-width:1240px;margin:0 auto;font:500 clamp(28px,4.6vw,68px)/1.12 var(--d);letter-spacing:-.035em}
+#mtext span{opacity:.13;transition:opacity .25s}
+#mtext span.hi{color:var(--ice)}
+</style>
+<section id="manifesto" data-name="Orbit">
+  <div class="pin"><p id="mtext">When two black holes collide, the newborn one rings like a struck bell. Its tones are set by gravity alone. I listen to those tones to test Einstein, and to ask whether some of these objects are something stranger.</p></div>
+</section>
+
+<style>
+#warp{min-height:100svh;display:grid;align-items:center}
+#warp::before{content:"";position:absolute;inset:0;background:#040912b0;pointer-events:none}
+#field{position:relative;touch-action:pan-y}
+#wtext{font:300 clamp(24px,3.3vw,42px)/1.34 var(--d);letter-spacing:-.02em;margin:0;color:#cfdbe6}
+#wtext .w{display:inline-block;white-space:nowrap}#wtext .c{display:inline-block}
+#hole{position:absolute;left:0;top:0;border-radius:50%;background:#000;box-shadow:0 0 0 1.5px #8be4ffbb,0 0 30px 6px #8be4ff40,0 0 90px 30px #04091299;pointer-events:none;z-index:2}
+#warp .hint{color:var(--mut);font-size:14px;margin:28px 0 0}
+</style>
+<section id="warp" class="band" data-name="Lensing">
+  <div class="wrap">
+    <div id="field">
+      <div id="hole" aria-hidden="true"></div>
+      <p id="wtext">Mass tells spacetime how to curve, and curved spacetime tells light where to go. The words on this line are no exception: as a black hole drifts past, their light is bent around it, stretched into arcs and piled up on a bright ring at the Einstein radius.</p>
+    </div>
+    <p class="hint" data-rv>Scroll, or move your pointer over the text to steer the black hole.</p>
+  </div>
+</section>
+
+<style>
+#research{height:320vh}
+#research .pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;align-items:center}
+#track{display:flex;gap:clamp(20px,3vw,40px);padding-inline:max(5vw,16px);will-change:transform}
+.pan{flex:none;width:min(78vw,760px);min-height:min(68svh,560px);border-radius:24px;padding:clamp(26px,4vw,52px);display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;background:linear-gradient(160deg,#0c1d33e6,#040912f2);border:1px solid #8be4ff26}
+.pan.intro{background:none;border:0;justify-content:center;width:min(70vw,620px)}
+.pan h3{font:500 clamp(28px,3.4vw,46px)/1.05 var(--d);letter-spacing:-.03em;margin:0 0 16px}
+.pan p{color:#b9c8d6;max-width:46ch;margin:0}
+.pan svg{position:absolute;left:0;right:0;top:12%;width:100%;height:42%}
+.pan svg path,.pan svg circle{transition:none}
+.kick{color:var(--ice);font-size:15px;margin:0 0 14px}
+@media(max-width:760px){#research{height:auto}#research .pin{position:static;height:auto;display:block;padding-block:80px}#track{flex-direction:column;transform:none!important}.pan,.pan.intro{width:auto;min-height:420px}}
+</style>
+<section id="research" data-name="Research">
+  <div class="pin">
+    <div id="track">
+      <div class="pan intro">
+        <h2 data-split>Listening to spacetime</h2>
+        <p class="lede" style="margin:0" data-rv>When two black holes merge, the remnant sheds its distortion by ringing at characteristic tones. Those tones depend only on the final object and the theory of gravity, which makes them a clean test of general relativity.</p>
+      </div>
+      <article class="pan">
+        <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path id="g1" d="M0 100 C40 100 50 60 80 100 S120 140 140 100 S170 40 190 100 S210 166 224 100 S240 20 252 100 S262 190 272 100 S280 10 288 100 L300 100 C320 100 330 30 350 100 S380 150 400 100 S440 76 470 100 S520 112 600 100" fill="none" stroke="#8be4ff" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+        <p class="kick">Signal</p>
+        <h3>Gravitational waves</h3>
+        <p>Signals from compact binary mergers, as seen by LIGO, Virgo and KAGRA, and what their final moments encode about the remnant.</p>
+      </article>
+      <article class="pan">
+        <svg viewBox="0 0 600 200" aria-hidden="true"><g fill="#8be4ff"><circle cx="420" cy="40" r="10"/><circle cx="390" cy="86" r="8" opacity=".8"/><circle cx="340" cy="132" r="6.5" opacity=".6"/><circle cx="280" cy="178" r="5" opacity=".45"/></g><path d="M420 40 L390 86 L340 132 L280 178" stroke="#8be4ff" stroke-opacity=".35" fill="none"/></svg>
+        <p class="kick">Spectrum</p>
+        <h3>Quasinormal modes</h3>
+        <p>The damped tones of a perturbed black hole: complex frequencies whose real part sets the pitch and whose imaginary part sets how fast it fades.</p>
+      </article>
+      <article class="pan">
+        <svg viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path id="g3" d="M0 100 C20 100 28 30 44 100 S64 166 80 100 S104 64 120 100 L220 100 C232 100 236 74 248 100 S264 120 276 100 L380 100 C390 100 394 86 402 100 S414 112 424 100 L600 100" fill="none" stroke="#ff8fa8" stroke-width="2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+        <p class="kick" style="color:var(--rose)">Beyond GR</p>
+        <h3>Exotic compact objects</h3>
+        <p>Horizonless objects and modified theories of gravity, which can shift the ringdown tones or add late-time echoes.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+#numbers::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#040912e6,#04091299);pointer-events:none}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px);position:relative}
+.num b{display:block;font:200 clamp(44px,6vw,92px)/1 var(--d);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.num b small{font-size:.38em;font-weight:300;letter-spacing:-.01em;margin-left:.15em;color:var(--ice)}
+.num p{color:var(--mut);margin:14px 0 0;font-size:15px;max-width:26ch;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:860px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="numbers" class="band" data-name="Evidence">
+  <div class="wrap" style="position:relative">
+    <h2 data-split>Gravity, measured</h2>
+    <p class="lede" data-rv>A few numbers from real detections that make this work possible.</p>
+    <div class="nums">
+      <div class="num" data-rv><b><span data-count="3.0" data-dp="1">0</span><small>M☉</small></b><p>of mass turned into gravitational waves in GW150914, the first detection</p></div>
+      <div class="num" data-rv style="--dl:.1s"><b><span data-count="6.9" data-dp="1">0</span><small>ms</small></b><p>between the wave reaching Livingston and then Hanford</p></div>
+      <div class="num" data-rv style="--dl:.2s"><b><span data-count="1.4" data-dp="1">0</span><small>bn ly</small></b><p>to GW150914, about 440 megaparsecs away</p></div>
+      <div class="num" data-rv style="--dl:.3s"><b><span data-count="249" data-dp="0">0</span><small>Hz</small></b><p>ringdown tone measured in GW250114, the loudest event so far</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="inst">
+<style>
+#inst{background:linear-gradient(#04091200,var(--bg2) 180px,var(--bg2) calc(100% - 180px),#04091200)}
+#inst .band{background:none!important;border:0!important}
+#inst .band+.band{border-top:1px solid var(--line)!important}
+</style>
+<style>
+#merger{background:var(--bg2);border-top:1px solid var(--line)}
+.mg{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000}
+#mcv{display:block;width:100%;height:clamp(300px,40vw,500px)}
+#mwave{display:block;width:100%;height:72px;background:#050d18;border-top:1px solid var(--line)}
+.ctl{display:grid;gap:20px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;border-top:1px solid var(--line);padding-top:20px}
+.read div{font:500 clamp(26px,3vw,36px)/1 var(--d);letter-spacing:-.02em}
+.read span{display:block}.read span+span{font:400 14px/1.4 var(--b);color:var(--mut);margin-top:8px;letter-spacing:0}
+@media(max-width:900px){.mg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="merger" class="band" data-name="Merger">
+  <div class="wrap">
+    <h2 data-split>Build a merger</h2>
+    <p class="lede" data-rv>Set the masses and spins of two black holes and watch them spiral together. Their gravity bends the starlight behind them; at merger they form one black hole that rings and settles.</p>
+    <div class="mg">
+      <div class="stage" data-clip>
+        <canvas id="mcv" aria-label="Two black holes orbiting and merging, lensing the stars behind them"></canvas>
+        <canvas id="mwave" aria-label="Gravitational-wave signal of the merger"></canvas>
+      </div>
+      <div class="ctl">
+        <div class="pair">
+          <label for="m1">Mass 1 <b id="m1o"></b><input id="m1" type="range" min="5" max="100" step="1" value="36"></label>
+          <label for="m2">Mass 2 <b id="m2o"></b><input id="m2" type="range" min="5" max="100" step="1" value="31"></label>
+          <label for="c1">Spin 1 <b id="c1o"></b><input id="c1" type="range" min="-0.9" max="0.9" step="0.05" value="0"></label>
+          <label for="c2">Spin 2 <b id="c2o"></b><input id="c2" type="range" min="-0.9" max="0.9" step="0.05" value="0"></label>
+        </div>
+        <div class="row">
+          <button class="btn solid" id="mHear">Hear it</button>
+          <button class="btn" id="mRe">Restart</button>
+          <button class="btn" id="mSend">Ring it in the lab</button>
+        </div>
+        <div class="read">
+          <div><span id="rMf"></span><span>final mass, M☉</span></div>
+          <div><span id="rAf"></span><span>final spin</span></div>
+          <div><span id="rE"></span><span id="rEj">radiated as waves, M☉</span></div>
+          <div><span id="rF"></span><span>ringdown frequency, Hz</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Spins are aligned with the orbit; negative means opposite. Remnant values use published numerical-relativity fits (Rezzolla et al. 2008; Barausse, Morozova &amp; Rezzolla 2012), source frame. The sound plays the chirp in real time; the ringdown is held 12× longer so you can hear it. Picture is to scale in spirit, not in detail.</p>
+  </div>
+</section>
+
+<style>
+#lab{border-block:1px solid var(--line)}
+.lab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.scope{background:#050d18;border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px}
+#scope{display:block;width:100%;height:clamp(220px,32vw,340px)}
+.scope .axis{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#050d18;border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{font:500 15px var(--b);color:var(--mut);background:none;border:0;border-radius:999px;min-height:44px;cursor:pointer;transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--ink);color:#040912}
+.seg button.eco[aria-pressed=true]{background:var(--rose)}
+#ecoCtl{display:grid;gap:18px;transition:opacity .3s}#ecoCtl[aria-disabled=true]{opacity:.35;pointer-events:none}
+.plane{margin-top:clamp(40px,6vw,72px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:clamp(24px,4vw,56px);align-items:center}
+.plane h3{font:500 24px/1.2 var(--d);margin:0 0 12px}.plane p{color:var(--mut);margin:0}
+#qnm{display:block;width:100%;height:320px}
+@media(max-width:900px){.lab,.plane{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="lab" class="band" data-name="Ringdown">
+  <div class="wrap">
+    <h2 data-split>Ringdown lab</h2>
+    <p class="lede" data-rv>Choose the remnant, its mass and spin. A black hole in general relativity rings down and falls silent. A horizonless exotic compact object can trap part of the wave between its surface and its light ring, and leak it back as echoes.</p>
+    <div class="lab">
+      <div class="scope" data-clip>
+        <canvas id="scope" aria-label="Ringdown waveform for the chosen remnant"></canvas>
+        <div class="axis"><span>Merger</span><span id="tmax">time</span></div>
+      </div>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="Remnant">
+          <button id="bBH" aria-pressed="true">Black hole (GR)</button>
+          <button id="bECO" class="eco" aria-pressed="false">Exotic object</button>
+        </div>
+        <label for="mass">Remnant mass <b id="mOut"></b><input id="mass" type="range" min="10" max="150" step="0.1" value="62"></label>
+        <label for="spin">Remnant spin <b id="sOut"></b><input id="spin" type="range" min="0" max="0.99" step="0.01" value="0.69"></label>
+        <label for="ot">First overtone amplitude <b id="otOut"></b><input id="ot" type="range" min="0" max="1.5" step="0.05" value="0.6"></label>
+        <div id="ecoCtl" aria-disabled="true">
+          <label for="refl">Surface reflectivity <b id="rOut"></b><input id="refl" type="range" min="0.1" max="0.95" step="0.05" value="0.6"></label>
+          <label for="eps">Surface distance from horizon <b id="eOut"></b><input id="eps" type="range" min="-30" max="-4" step="1" value="-12"></label>
+        </div>
+        <div class="row"><button class="btn solid" id="lHear">Play the ringdown</button></div>
+        <div class="read">
+          <div><span id="fN"></span><span>fundamental frequency, Hz</span></div>
+          <div><span id="tN"></span><span>damping time, ms</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Kerr mode frequencies use the fits of Berti, Cardoso &amp; Will (2006). Echoes use a simple illustrative model, not a fit to data. Sound: real pitch, decay and echo spacing slowed 12×.</p>
+    <div class="plane">
+      <div>
+        <h3>Every tone is a point on the complex plane</h3>
+        <p>Each quasinormal mode has a frequency and a decay rate. Spin drags the remnant's tones to higher pitch and longer life along the bright track; higher overtones sit further down. A measured tone off its predicted spot would point to new physics.</p>
+      </div>
+      <svg id="qnm" role="img" aria-label="Quasinormal mode frequencies on the complex plane"></svg>
+    </div>
+  </div>
+</section>
+
+<style>
+#detectors{background:var(--bg2)}
+.sky{border:1px solid var(--line);border-radius:14px;background:#030810;padding:clamp(10px,2vw,22px)}
+#sky{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+.arr{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px;color:var(--mut);font-size:15px}
+.arr b{color:var(--ink);font-weight:500}
+.ev{margin-top:clamp(36px,5vw,56px)}
+.ev h3{font:500 24px/1.2 var(--d);margin:0 0 16px}
+.er{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,.8fr)) auto;gap:12px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.er.h{color:var(--mut);font-size:14px;padding:0 0 10px;border:0}
+.er strong{font:500 18px var(--d);display:block}.er small{color:var(--mut);font-size:13px}
+.er .v{font-size:18px;font-variant-numeric:tabular-nums}
+.er .btn{min-height:44px;padding:0 16px}
+@media(max-width:760px){.er{grid-template-columns:1fr 1fr}.er.h{display:none}.er .v::before{content:attr(data-l);display:block;color:var(--mut);font-size:13px}.er>div:first-child,.er .btn{grid-column:1/-1}}
+</style>
+<section id="detectors" class="band" data-name="Detectors">
+  <div class="wrap">
+    <h2 data-split>Detector view</h2>
+    <p class="lede" data-rv>A wave reaches each detector at a slightly different time. One time delay between two sites pins the source to a ring on the sky; a third site adds rings that cross it. The bright band is the ring allowed by GW150914's 6.9 ms delay, Livingston before Hanford. Tap anywhere on the sky to place your own source.</p>
+    <div class="sky" data-clip>
+      <svg id="sky" role="img" aria-label="Sky map with timing rings from the Hanford, Livingston and Virgo detectors"></svg>
+      <div class="arr" id="arr"></div>
+    </div>
+    <p class="note">Equatorial coordinates, right ascension increasing to the left, drawn for Earth's orientation at GW150914's arrival (14 Sep 2015, 09:50:45 UTC). Rings use timing alone; real sky maps also use signal amplitude and phase, which shrink the ring to an arc.</p>
+
+    <div class="ev">
+      <h3>Real remnants and their tones</h3>
+      <div class="er h"><div>Event</div><div>Remnant, M☉</div><div>Spin</div><div>f₂₂₀, Hz</div><div>τ₂₂₀, ms</div><div></div></div>
+      <div id="events"></div>
+      <p class="note">Remnant mass is detector frame (redshifted), which sets the frequency the detectors record; medians from GWTC-4.0 remnant tests and the GW250114 analysis. Frequencies are computed here from those values with the Kerr fits; for GW250114 a direct ringdown analysis measured about 249 Hz.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<style>
+#path::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#040912e0,#04091270);pointer-events:none}
+.path{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px);position:relative}
+.path .rail{position:absolute;left:0;right:0;top:9px;height:1px;background:var(--line)}
+.path .rail i{position:absolute;inset:0;background:linear-gradient(90deg,var(--mut),var(--ice));transform:scaleX(var(--p,0));transform-origin:0}
+.step{position:relative;padding-top:44px}
+.step::before{content:"";position:absolute;top:3px;left:0;width:13px;height:13px;border-radius:50%;background:var(--bg);border:2px solid var(--mut)}
+.step.now::before{border-color:var(--ice);background:var(--ice);box-shadow:0 0 0 6px #8be4ff22,0 0 30px #8be4ff88}
+.step h3{font:500 clamp(24px,2.8vw,36px)/1.1 var(--d);margin:0 0 10px;letter-spacing:-.02em}
+.step .deg{color:var(--ice);font-weight:500;margin:0 0 8px}
+.step p{color:#b9c8d6;margin:0;max-width:48ch}
+@media(max-width:700px){.path{grid-template-columns:minmax(0,1fr)}.path .rail{display:none}}
+</style>
+<section id="path" class="band" data-name="Path">
+  <div class="wrap" style="position:relative">
+    <h2 data-split>Path so far</h2>
+    <p class="lede" data-rv>From an M.Sc. in Prayagraj to gravitational-wave research in Bengaluru.</p>
+    <div class="path">
+      <div class="rail"><i id="rail"></i></div>
+      <div class="step" data-rv>
+        <p class="deg">M.Sc., 2023 to 2025</p>
+        <h3>Harish-Chandra Research Institute</h3>
+        <p>Prayagraj. Training in theoretical physics.</p>
+      </div>
+      <div class="step now" data-rv style="--dl:.25s">
+        <p class="deg">PhD, 2025 to present</p>
+        <h3>Indian Institute of Astrophysics</h3>
+        <p>Bengaluru. Research on gravitational waves, quasinormal modes and exotic compact objects beyond general relativity, supervised by Dr. Sanved Kolekar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#papers::before{content:"";position:absolute;inset:0;background:#040912c0;pointer-events:none}
+.empty{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;border:1px dashed #2a4766;border-radius:18px;padding:clamp(22px,3vw,40px);background:#04091299}
+.empty p{margin:0;color:var(--mut);max-width:60ch}.empty strong{display:block;color:var(--ink);font:500 20px/1.3 var(--d);margin-bottom:8px}
+@media(max-width:640px){.empty{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="papers" class="band" data-name="Publications">
+  <div class="wrap" style="position:relative">
+    <h2 data-split>Publications</h2>
+    <div class="empty" data-rv>
+      <div><strong>Papers and preprints will be listed here</strong><p>Each entry will show title, co-authors, journal and arXiv link as the work appears.</p></div>
+      <a class="btn" href="https://inspirehep.net/literature?q=a%20Tyagi%2C%20Rajat">Search INSPIRE-HEP</a>
+    </div>
+  </div>
+</section>
+
+<style>
+#contact{height:280vh}
+#contact .pin{position:sticky;top:0;height:100svh;display:grid;align-items:center;padding-inline:max(5vw,16px)}
+.fin{max-width:1240px;margin:0 auto;width:100%;text-align:center}
+.fin h2{font:200 clamp(40px,8vw,120px)/.95 var(--d);letter-spacing:-.055em;margin:0 0 30px;will-change:transform}
+.fin .mail{display:inline-block;font:500 clamp(20px,2.6vw,34px)/1.2 var(--d);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ice);padding-bottom:6px;letter-spacing:-.02em}
+.fin .mail:hover{color:var(--ice)}
+.fin dl{margin:40px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 48px;color:var(--mut);font-size:15px}
+.fin dt{font-size:13px}.fin dd{margin:2px 0 0;color:var(--ink)}.fin .todo{color:#5f7890;font-style:italic}
+#finTail{opacity:0;transform:translateY(30px)}
+footer{position:relative;padding:28px max(5vw,16px);border-top:1px solid #ffffff14;color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;background:#000}
+</style>
+<section id="contact" data-name="Horizon">
+  <div class="pin">
+    <div class="fin">
+      <h2 id="finH">Let’s talk about strong gravity</h2>
+      <div id="finTail">
+        <a class="mail" href="mailto:rajat.tyagi@iiap.res.in">rajat.tyagi@iiap.res.in</a>
+        <dl>
+          <div><dt>Institute</dt><dd>Indian Institute of Astrophysics, Koramangala, Bengaluru 560034</dd></div>
+          <div><dt>Profiles</dt><dd class="todo">Add arXiv, Google Scholar, ORCID, GitHub</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><span>© <span id="yr"></span> Rajat Tyagi</span><span>Black holes rendered live in your browser</span></footer>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine=matchMedia('(pointer: fine)').matches;
+const $=id=>document.getElementById(id);
+document.documentElement.classList.add('js');
+$('yr').textContent=new Date().getFullYear();
+const MS=4.925491e-6; // solar mass in seconds
+const fmt=(v,p)=>v.toLocaleString('en-IN',{maximumFractionDigits:p,minimumFractionDigits:p});
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ss=t=>t*t*(3-2*t);
+// Kerr l=m=2 QNM fits (Berti, Cardoso & Will 2006): returns [M*omega_R, M*omega_I]
+const kerr=(j,n)=>{const F=n?[1.3673,-1.0260,.1628,.1,.5436,-.4731]:[1.5251,-1.1568,.1292,.7,1.4187,-.4990];const x=Math.max(1-j,1e-3);const wR=F[0]+F[1]*x**F[2];const Q=F[3]+F[4]*x**F[5];return [wR,wR/(2*Q)]};
+const vis={};const watch=id=>{vis[id]=true;new IntersectionObserver(es=>{vis[id]=es[0].isIntersecting},{rootMargin:'100px'}).observe($(id))};
+['top','warp','merger'].forEach(watch);
+
+/* ---------- Smooth scroll (Lenis if it loads; native otherwise) ---------- */
+let lenis=null;
+const goTo=id=>{const el=$(id);if(!el)return;if(lenis)lenis.scrollTo(el,{duration:2.2});else el.scrollIntoView({behavior:reduce?'auto':'smooth'})};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!$(id))return;e.preventDefault();goTo(id)});
+if(!reduce){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js';s.onload=()=>{try{lenis=new Lenis({lerp:.085,wheelMultiplier:.9})}catch(e){lenis=null}};document.head.appendChild(s)}
+
+/* ---------- Reveal engine ---------- */
+document.querySelectorAll('[data-split]').forEach(el=>{let i=0;el.innerHTML=el.textContent.trim().split(/\s+/).map(w=>`<span class="wm"><span class="wi" style="--i:${i++}">${w}</span></span>`).join(' ')});
+{let i=0;document.querySelectorAll('[data-letters]').forEach(el=>{el.innerHTML=[...el.textContent].map(c=>`<span class="ch" style="--i:${i++}">${c}</span>`).join('')})}
+const countUp=el=>{const to=+el.dataset.count,dp=+el.dataset.dp,t0=performance.now(),D=1800;
+  const f=now=>{const p=clamp((now-t0)/D),e=1-Math.pow(2,-10*p);el.textContent=fmt(to*e,dp);if(p<1)requestAnimationFrame(f)};reduce?el.textContent=fmt(to,dp):requestAnimationFrame(f)};
+const rvIO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(countUp);rvIO.unobserve(e.target)}),{threshold:.15,rootMargin:'0px 0px -5% 0px'});
+document.querySelectorAll('[data-split],[data-rv],[data-clip]').forEach(el=>rvIO.observe(el));
+
+/* ---------- WebGL helper ---------- */
+const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const mkGL=(cv,fs,names)=>{
+  const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
+  const v=sh(gl.VERTEX_SHADER,VS),f=sh(gl.FRAGMENT_SHADER,fs);if(!v||!f)return null;
+  const pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
+  gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const o={gl,U:{},scale:Math.min(devicePixelRatio||1,1.5)*.6,slow:0};names.forEach(k=>o.U[k]=gl.getUniformLocation(pr,k));
+  o.size=()=>{cv.width=Math.max(1,cv.clientWidth*o.scale|0);cv.height=Math.max(1,cv.clientHeight*o.scale|0);gl.viewport(0,0,cv.width,cv.height)};
+  o.size();o.ro=new ResizeObserver(o.size);o.ro.observe(cv);
+  o.adapt=dt=>{if(dt>40&&o.scale>.3){if(++o.slow>20){o.scale*=.82;o.size();o.slow=0}}else o.slow=Math.max(0,o.slow-1)};
+  return o;
+};
+const NOISE=`float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}`;
+
+/* ---------- The universe: one ray-traced black hole, camera driven by scroll ---------- */
+let pulse=0;
+const UNI=mkGL($('u'),`precision highp float;
+uniform vec2 R;uniform float T;uniform vec2 Ms;uniform float P;uniform vec2 O;uniform float Z;uniform vec3 Cam;uniform float X;
+${NOISE}
+vec3 sky(vec3 d){vec3 c=vec3(0.);
+ for(int k=0;k<2;k++){float s=k==0?90.:220.;vec3 q=d*s;vec3 id=floor(q);vec3 f=fract(q)-.5;float h=h1(id);
+  float b=smoothstep(.07,.0,length(f-(vec3(h1(id+3.1),h1(id+7.7),h1(id+1.3))-.5)*.6));
+  c+=b*step(.86,h)*mix(vec3(.7,.85,1.),vec3(1.,.9,.85),h1(id+9.))*(k==0?1.6:.9);}
+ float m=n2(d.xy*3.+d.z*2.)*n2(d.yz*5.-1.);float m2=n2(d.zx*2.2+4.)*n2(d.xy*4.1);
+ return c+vec3(.03,.07,.13)*m*1.8+vec3(.07,.03,.09)*m2*m2*1.4+vec3(.0,.01,.03);}
+void main(){
+ vec2 uv=((gl_FragCoord.xy-.5*R)/R.y-O)*Z;
+ float a=Cam.z+Ms.x*.25;float e=Cam.y+Ms.y*.06;
+ vec3 ro=vec3(sin(a)*cos(e),sin(e),-cos(a)*cos(e))*Cam.x;
+ vec3 fw=normalize(-ro);vec3 rt=normalize(cross(vec3(0,1,0),fw));vec3 up=cross(fw,rt);
+ vec3 pos=ro,vel=normalize(fw*1.55+uv.x*rt+uv.y*up);vec3 hc=cross(pos,vel);float hh=dot(hc,hc);
+ vec3 col=vec3(0.);float tr=1.;float minr=99.;bool hit=false;
+ for(int i=0;i<150;i++){
+  float r2=dot(pos,pos);float r=sqrt(r2);minr=min(minr,r);if(r<1.){hit=true;break;}
+  float dt=clamp(.09*r,.025,1.2);vec3 np=pos+vel*dt;vel+=-1.5*hh*pos/(r2*r2*r)*dt;
+  if(pos.y*np.y<0.){float t=pos.y/(pos.y-np.y);vec3 p=mix(pos,np,t);float dr=length(p.xz);
+   if(dr>2.6&&dr<11.){float ang=atan(p.z,p.x)+T*1.6/pow(dr,1.5);
+    float s=n2(vec2(dr*2.6,ang*3.))*.6+n2(vec2(dr*7.,ang*9.))*.4;
+    float fall=smoothstep(2.6,3.4,dr)*smoothstep(11.,6.,dr);
+    vec3 vd=normalize(vec3(-p.z,0.,p.x))*sqrt(.5/dr);float g=pow(1./(1.-dot(vd,normalize(vel))*1.15),3.);
+    vec3 em=mix(vec3(.12,.32,.9),vec3(.75,.93,1.),clamp(4./dr,0.,1.)*clamp(g*.6,0.,1.4));
+    col+=tr*em*fall*(.35+s*1.1)*g*(1.6/pow(dr/3.,1.3))*.55;tr*=1.-clamp(fall*(.55+s*.3),0.,.85);}}
+  pos=np;if(r>60.&&dot(pos,vel)>0.)break;}
+ if(!hit)col+=tr*sky(normalize(vel));
+ col+=vec3(.55,.88,1.)*exp(-pow((minr-1.52)*15.,2.))*(.16+P*1.5)*tr*(hit?0.:1.);
+ col*=X;col=1.-exp(-col*1.35);col=pow(col,vec3(.9));vec2 v=gl_FragCoord.xy/R-.5;col*=1.-dot(v,v)*.6;
+ gl_FragColor=vec4(col,1.);}`,['R','T','Ms','P','O','Z','Cam','X']);
+
+/* camera choreography: one keyframe per chapter [distance, elevation, x-offset, exposure] */
+const KEYS=[['top',24,.10,.30,1],['manifesto',17,.62,0,1],['warp',14,.22,-.3,.9],['research',10.5,.025,0,1.05],['numbers',13,-.34,.26,1],['inst',11,.2,0,1],['path',9,.34,-.28,1],['papers',7,.14,.28,1],['contact',6,.1,0,1],['contactEnd',1.12,.03,0,.85]];
+let anchors=[];
+const layout=()=>{const vh=innerHeight,y=scrollY;anchors=KEYS.map(k=>{let s;
+  if(k[0]==='contactEnd'){const el=$('contact'),r=el.getBoundingClientRect();s=r.top+y+r.height-vh}
+  else{const el=$(k[0]),r=el.getBoundingClientRect();s=k[0]==='contact'?r.top+y:r.top+y+(r.height>vh*1.2?(r.height-vh)/2:r.height/2-vh/2)}
+  return [Math.max(0,s),k.slice(1)]})};
+layout();addEventListener('resize',layout);new ResizeObserver(layout).observe(document.body);
+const cam={d:24,e:.1,ox:.3,x:1,az:0};
+const camTarget=y=>{let a=anchors[0],b=anchors[0];for(let i=0;i<anchors.length;i++){if(anchors[i][0]<=y)a=anchors[i];if(anchors[i][0]>y){b=anchors[i];break}b=anchors[i]}
+  const t=b[0]===a[0]?0:ss(clamp((y-a[0])/(b[0]-a[0])));return a[1].map((v,i)=>v+(b[1][i]-v)*t)};
+let mx=0,my=0,tx=0,ty=0;
+addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+const drawUni=(t,dt,y)=>{const [d,e,ox,x]=camTarget(y),k=1-Math.pow(.001,dt/1000);
+  cam.d+=(d-cam.d)*k;cam.e+=(e-cam.e)*k;cam.ox+=(ox-cam.ox)*k;cam.x+=(x-cam.x)*k;
+  if(!UNI)return;const {gl,U}=UNI,cv=gl.canvas;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+  const wide=cv.clientWidth/cv.clientHeight>1.15;
+  gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,t);gl.uniform2f(U.Ms,mx,my);gl.uniform1f(U.P,pulse);
+  gl.uniform2f(U.O,wide?cam.ox*Math.min(1.3,cv.clientWidth/cv.clientHeight/1.4):0,wide?.03:.12);gl.uniform1f(U.Z,wide?1:1.4);
+  gl.uniform3f(U.Cam,cam.d,cam.e,.35+t*.012+y/innerHeight*.11);gl.uniform1f(U.X,cam.x);
+  gl.drawArrays(gl.TRIANGLES,0,3);UNI.adapt(dt)};
+
+/* ---------- Hyperspace streaks: length and brightness follow scroll speed ---------- */
+const st=$('st'),sx2=st.getContext('2d');let vel=0;
+const SP=Array.from({length:230},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
+const drawStreaks=dt=>{const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,2);
+  if(st.width!==Math.round(w*dp)||st.height!==Math.round(h*dp)){st.width=Math.round(w*dp);st.height=Math.round(h*dp)}
+  sx2.setTransform(dp,0,0,dp,0,0);sx2.clearRect(0,0,w,h);
+  const wide=w/h>1.15,cx=w/2+(wide?cam.ox*Math.min(1.3,w/h/1.4)*h:0),cy=h/2-(wide?.03:.12)*h,F=Math.max(w,h)*.35;
+  const v=Math.min(1,vel/60),sp=(.0009+vel*.00016)*dt/16,tail=1+vel*.5;
+  sx2.strokeStyle='#d6f3ff';sx2.lineCap='round';
+  for(const p of SP){p.z-=sp;if(p.z<.04){p.z=1;p.x=Math.random()*2-1;p.y=Math.random()*2-1}
+    const z2=Math.min(1,p.z+sp*tail),X1=cx+p.x/p.z*F,Y1=cy+p.y/p.z*F,X0=cx+p.x/z2*F,Y0=cy+p.y/z2*F;
+    if(X1<-50||X1>w+50||Y1<-50||Y1>h+50)continue;
+    sx2.globalAlpha=(1-p.z)*(.18+v*.75);sx2.lineWidth=(1-p.z)*(1+v*1.2);sx2.beginPath();sx2.moveTo(X0,Y0);sx2.lineTo(X1,Y1);sx2.stroke()}
+  sx2.globalAlpha=1};
+
+/* ---------- Hero waveform ---------- */
+const gw=$('gw');
+const fit=c=>{const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return [x,w,h]};
+const sig=t=>{if(t<0){const u=-t+.004;return Math.min(1,.18*Math.pow(u,-.25))*Math.cos(-190*Math.pow(u,.625))}
+  return Math.min(1,.18*Math.pow(.004,-.25))*Math.exp(-t/.035)*Math.cos(-190*Math.pow(.004,.625)+t*260)};
+const scopeLine=(x,w,h,f,cx,col)=>{const mid=h/2;x.lineWidth=1.4;x.lineJoin='round';
+  for(const pass of [0,1]){x.beginPath();const a=pass?0:cx,b=pass?cx:w;for(let p=a;p<=b;p++){const y=mid-f(p)*mid*.86;p===a?x.moveTo(p,y):x.lineTo(p,y)}x.strokeStyle=pass?col:'#2a4766';x.stroke()}
+  const y=mid-f(cx)*mid*.86,g=x.createRadialGradient(cx,y,0,cx,y,14);g.addColorStop(0,'#fff');g.addColorStop(.3,col+'aa');g.addColorStop(1,col+'00');x.fillStyle=g;x.beginPath();x.arc(cx,y,14,0,7);x.fill()};
+const drawGW=ph=>{const [x,w,h]=fit(gw);scopeLine(x,w,h,p=>sig(-1+1.35*p/w),ph*w,'#8be4ff')};
+
+/* ---------- Scroll-scrubbed chapters ---------- */
+const prog=el=>{const r=el.getBoundingClientRect();return clamp(-r.top/Math.max(1,r.height-innerHeight))};
+const mt=$('mtext');mt.innerHTML=mt.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ');const mw=[...mt.children];
+const track=$('track'),pans=[...track.querySelectorAll('.pan:not(.intro)')];
+const finH=$('finH'),finT=$('finTail'),veil=$('veil'),rail=$('rail');
+const sections=[...document.querySelectorAll('[data-name]')],navA=[...document.querySelectorAll('nav .links a')];
+let lastY=scrollY,navHide=false,curId='top';
+const chapters=(y,dt)=>{const vh=innerHeight;
+  {const p=prog($('manifesto')),lit=p*1.25*mw.length;mw.forEach((s,i)=>s.style.opacity=clamp(lit-i,.13,1))}
+  if(innerWidth>760){const p=prog($('research'));track.style.transform=`translate3d(${-p*(track.scrollWidth-innerWidth)}px,0,0)`}else track.style.transform='';
+  pans.forEach(pn=>{const r=pn.getBoundingClientRect(),q=clamp(1-(r.left-innerWidth*.15)/(innerWidth*.7));const g=pn.querySelector('[pathLength]');if(g)g.style.strokeDashoffset=1-ss(q);
+    const c=pn.querySelectorAll('circle');c.forEach((o,i)=>o.style.transform=`translateY(${(1-ss(clamp(q*1.4-i*.15)))*40}px)`)});
+  {const r=rail.parentNode.getBoundingClientRect();rail.style.setProperty('--p',clamp((vh*.85-r.top)/(vh*.55)))}
+  {const p=prog($('contact')),a=ss(clamp(p/.45));finH.style.transform=`scale(${.72+.28*a}) translateY(${(1-a)*60}px)`;finH.style.opacity=.15+.85*a;
+    const b=ss(clamp((p-.35)/.25));finT.style.opacity=b;finT.style.transform=`translateY(${(1-b)*30}px)`;veil.style.opacity=clamp((p-.86)/.14)*.75}
+  // HUD + progress
+  const r=cam.d*2,cl=Math.sqrt(Math.max(0,1-1/cam.d))*100;$('hR').textContent=fmt(r,1)+' M';$('hC').textContent=fmt(cl,1)+'%';
+  $('bar').style.setProperty('--p',clamp(y/(document.documentElement.scrollHeight-vh)));
+  let cur=sections[0];for(const s of sections){const b=s.getBoundingClientRect();if(b.top<=vh*.5&&b.bottom>vh*.5){cur=s;break}}
+  $('hS').textContent=cur.dataset.name;curId=cur.id;navA.forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+cur.id));
+  // nav hides on the way down, returns on the way up
+  const dy=y-lastY;if(Math.abs(dy)>4){const h=dy>0&&y>200;if(h!==navHide){navHide=h;$('nav').classList.toggle('hide',h)}}
+  vel+=(Math.abs(dy)*16/Math.max(dt,1)-vel)*.12;lastY=y};
+
+/* ---------- Pointer ring and magnetic buttons ---------- */
+const ringEl=$("ring");let rx=-100,ry=-100,px0=-100,py0=-100;
+if(fine&&!reduce){ringEl.classList.add("on");
+  addEventListener('pointermove',e=>{px0=e.clientX;py0=e.clientY;ringEl.classList.toggle("big",!!e.target.closest('a,button,input,#mcv,#sky,#field'))},{passive:true});
+  document.querySelectorAll('.btn').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`});
+    b.addEventListener('pointerleave',()=>b.style.transform='');b.style.transition='background .25s,color .25s,transform .5s var(--ease)'})}
+const drawRing=()=>{rx+=(px0-rx)*.18;ry+=(py0-ry)*.18;ringEl.style.transform=`translate(${rx}px,${ry}px)`};
+
+/* ---------- Preloader: count up while the first frames compile, then open ---------- */
+const pre=$('pre');
+const openUp=()=>{pre.classList.add('done');document.body.classList.add('go');setTimeout(()=>pre.remove(),1500)};
+if(reduce){openUp()}else{const t0=performance.now(),D=1500;const f=now=>{const p=clamp((now-t0)/D),e=1-Math.pow(1-p,3);$('preN').textContent=Math.round(e*100);pre.style.setProperty('--p',e);
+  if(p<1)requestAnimationFrame(f);else setTimeout(openUp,180)};requestAnimationFrame(f)}
+
+/* ---------- Warped text (point-lens deflection of each letter) ---------- */
+const field=$('field'),wt=$('wtext'),hole=$('hole');
+wt.innerHTML=wt.textContent.trim().split(/\s+/).map(w=>'<span class="w">'+[...w].map(c=>'<span class="c">'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('')+'</span>').join(' ');
+const letters=[...wt.querySelectorAll('.c')];let LP=[],TE=60,hx=-999,hy=0,px=null,py=null;
+const measure=()=>{letters.forEach(l=>l.style.transform='');const fr=field.getBoundingClientRect();
+  LP=letters.map(l=>{const r=l.getBoundingClientRect();return [r.left+r.width/2-fr.left,r.top+r.height/2-fr.top]});
+  TE=Math.max(44,Math.min(110,fr.width*.085));const rs=TE*.55;hole.style.width=hole.style.height=2*rs+'px';hole.dataset.rs=rs};
+const wRO=new ResizeObserver(measure);wRO.observe(field);document.fonts&&document.fonts.ready.then(measure);
+field.addEventListener('pointermove',e=>{const r=field.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top});
+field.addEventListener('pointerleave',()=>{px=py=null});
+const drawWarp=(snap)=>{const fr=field.getBoundingClientRect(),vh=innerHeight;
+  let x,y;if(px!==null){x=px;y=py}else{const p=Math.min(1,Math.max(0,(vh-fr.top)/(vh+fr.height)));x=fr.width*(.08+.84*p);y=fr.height*(.5+.32*Math.sin(p*Math.PI*2.2))}
+  if(snap||hx<-900){hx=x;hy=y}else{hx+=(x-hx)*.08;hy+=(y-hy)*.08}
+  const rs=+hole.dataset.rs||30;hole.style.transform=`translate(${hx-rs}px,${hy-rs}px)`;
+  const T2=TE*TE;
+  for(let i=0;i<letters.length;i++){const bx=LP[i][0]-hx,by=LP[i][1]-hy,b=Math.hypot(bx,by)||.01;
+    const th=(b+Math.sqrt(b*b+4*T2))/2,k=th/b;
+    if(k-1<.004){if(letters[i]._w){letters[i].style.transform='';letters[i]._w=0}continue}
+    const s=Math.min(k,3.2)-1,tx=-by/b,ty=bx/b,c=s*tx*ty;
+    letters[i].style.transform=`matrix(${1+s*tx*tx},${c},${c},${1+s*ty*ty},${bx*(k-1)},${by*(k-1)})`;letters[i]._w=1}};
+
+/* ---------- Merger simulator ---------- */
+const MCV=mkGL($('mcv'),`precision highp float;
+uniform vec2 R;uniform vec4 A;uniform vec4 B;uniform float P;uniform float Sc;
+${NOISE}
+vec3 bg(vec2 b){vec3 c=vec3(0.);
+ for(int k=0;k<2;k++){float s=k==0?.9:2.3;vec2 q=b*s;vec2 id=floor(q);vec2 f=fract(q)-.5;float h=h2(id);
+  vec2 o=vec2(h2(id+3.1),h2(id+7.7))-.5;float st=smoothstep(.1,0.,length(f-o*.6));
+  c+=st*step(.82,h)*mix(vec3(.7,.86,1.),vec3(1.,.88,.9),h2(id+9.))*(k==0?1.5:.8);}
+ float n=n2(b*.18)*.6+n2(b*.45+4.)*.4;
+ c+=mix(vec3(.01,.03,.07),vec3(.05,.13,.22),n)*1.2+vec3(.06,.02,.05)*smoothstep(.6,.9,n2(b*.12+9.));
+ return c;}
+void main(){vec2 p=(gl_FragCoord.xy-.5*R)/R.y*Sc;
+ vec2 d1=p-A.xy,d2=p-B.xy;float r1=length(d1),r2=length(d2);
+ vec2 be=p-A.z*A.z*d1/max(r1*r1,1e-3)-B.z*B.z*d2/max(r2*r2,1e-3);
+ vec3 c=bg(be);
+ float s=r1-A.w;if(B.w>0.)s=min(s,r2-B.w);
+ c*=smoothstep(0.,.08,s);
+ c+=vec3(.55,.88,1.)*exp(-pow((r1/A.w-1.07)*10.,2.))*(.35+P*1.3)*step(0.,s);
+ if(B.w>0.)c+=vec3(.55,.88,1.)*exp(-pow((r2/B.w-1.07)*10.,2.))*(.35+P*1.3)*step(0.,s);
+ c=1.-exp(-c*1.4);gl_FragColor=vec4(c,1.);}`,['R','A','B','P','Sc']);
+const G={};
+const iscoE=a=>{const z1=1+Math.cbrt(1-a*a)*(Math.cbrt(1+a)+Math.cbrt(1-a)),z2=Math.sqrt(3*a*a+z1*z1),r=3+z2-Math.sign(a)*Math.sqrt((3-z1)*(3+z1+2*z2));return Math.sqrt(1-2/(3*r))};
+const remnant=(ma,mb,ca,cb)=>{ // returns final mass fraction, final spin
+  let m1=ma,m2=mb,a1=ca,a2=cb;if(m2>m1){[m1,m2]=[m2,m1];[a1,a2]=[a2,a1]}
+  const M=m1+m2,q=m2/m1,eta=m1*m2/M/M;
+  const at=(a1+a2*q*q)/(1+q*q);
+  let af=at+at*eta*(-.1229*at+.4537*eta-2.8904)+eta*(2*Math.sqrt(3)-3.5171*eta+2.5763*eta*eta);af=Math.max(-.998,Math.min(.998,af));
+  const aE=(a1*m1*m1+a2*m2*m2)/M/M;const Er=eta*(1-4*eta)*(1-iscoE(aE))+16*eta*eta*(.04827+4*.01707*aE*(aE+1));
+  return {M,eta,mf:1-Er,af,Er}};
+const derive=()=>{
+  G.m1=+$('m1').value;G.m2=+$('m2').value;G.c1=+$('c1').value;G.c2=+$('c2').value;
+  Object.assign(G,remnant(G.m1,G.m2,G.c1,G.c2));
+  G.K=256*G.eta/5;G.a0=10;G.am=2.6;G.tm=(G.a0**4-G.am**4)/G.K;G.Sin=G.tm/6.5;
+  const [wR,wI]=kerr(Math.abs(G.af),0);G.w=wR/G.mf;G.tau=G.mf/wI;G.t=0;G.hold=0;G.P=0;
+  $('m1o').textContent=G.m1+' M☉';$('m2o').textContent=G.m2+' M☉';$('c1o').textContent=G.c1.toFixed(2);$('c2o').textContent=G.c2.toFixed(2);
+  const Mf=G.M*G.mf;$('rMf').textContent=fmt(Mf,1);$('rAf').textContent=fmt(Math.abs(G.af),2);
+  $('rE').textContent=fmt(G.Er*G.M,1);$('rEj').textContent='radiated as waves, M☉ (≈ '+fmt(G.Er*G.M*1.787,1)+' × 10⁴⁷ J)';
+  $('rF').textContent=fmt(wR/(2*Math.PI*Mf*MS),0);
+};
+const aOf=t=>Math.pow(Math.max(G.am**4,G.a0**4-G.K*t),.25);
+const phiOf=a=>8/(5*G.K)*(G.a0**2.5-a**2.5);
+const hM=t=>{if(t<G.tm){const a=aOf(t);return G.am/a*Math.cos(2*phiOf(a))}
+  const u=t-G.tm;return Math.exp(-u/G.tau)*Math.cos(2*phiOf(G.am)+G.w*u)};
+const drawMerger=(dt)=>{
+  if(G.t<G.tm){G.t+=dt/1000*G.Sin;if(G.t>=G.tm){G.t=G.tm;G.P=1}}
+  else{G.t+=dt/1000*18;if(G.t>G.tm+10*G.tau){G.hold+=dt;if(G.hold>1500){G.t=0;G.hold=0}}}
+  G.P*=Math.pow(.5,dt/600);
+  if(MCV){const {gl,U}=MCV,cv=gl.canvas,M=G.M;
+    gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.Sc,18);gl.uniform1f(U.P,G.P);
+    if(G.t<G.tm){const a=aOf(G.t),ph=phiOf(a),c=Math.cos(ph),s=Math.sin(ph)*.5,r1=a*G.m2/M,r2=a*G.m1/M;
+      gl.uniform4f(U.A,r1*c,r1*s,3.4*Math.sqrt(G.m1/M),2.5*G.m1/M);gl.uniform4f(U.B,-r2*c,-r2*s,3.4*Math.sqrt(G.m2/M),2.5*G.m2/M)}
+    else{const u=G.t-G.tm,wob=1+.08*Math.exp(-u/G.tau)*Math.cos(G.w*u);
+      gl.uniform4f(U.A,0,0,3.4*Math.sqrt(G.mf),2.5*G.mf*wob);gl.uniform4f(U.B,0,0,0,0)}
+    gl.drawArrays(gl.TRIANGLES,0,3);MCV.adapt(dt)}
+  const [x,w,h]=fit($('mwave'));const t0=Math.max(0,G.tm-300),t1=G.tm+70*G.mf;
+  scopeLine(x,w,h,p=>hM(t0+(t1-t0)*p/w)*.95,Math.max(0,Math.min(w,(G.t-t0)/(t1-t0)*w)),'#8be4ff');
+};
+['m1','m2','c1','c2'].forEach(id=>$(id).addEventListener('input',derive));
+$('mRe').onclick=()=>{G.t=0;G.hold=0};
+derive();
+
+/* ---------- Audio ---------- */
+let AC=null;
+const ctx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
+const playBuf=(make,btn,label)=>{const ac=ctx();if(!ac){btn.textContent='Sound not available here';return}
+  const data=make(ac.sampleRate);let pk=0;for(const v of data)pk=Math.max(pk,Math.abs(v));for(let i=0;i<data.length;i++)data[i]*=.85/(pk||1);
+  const b=ac.createBuffer(1,data.length,ac.sampleRate);b.getChannelData(0).set(data);
+  const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();
+  btn.textContent='Playing…';s.onended=()=>btn.textContent=label};
+const STRETCH=12;
+const synthMerger=sr=>{
+  const Ms=G.M*MS,K=G.K,am=2.6,a0=Math.min(16,Math.pow(3.2/Ms*K+am**4,.25)),tm=(a0**4-am**4)/K;
+  const Ni=Math.floor(tm*Ms*sr),[wR,wI]=kerr(Math.abs(G.af),0),Mf=G.M*G.mf*MS,fr=wR/(2*Math.PI*Mf),tau=Mf/wI*STRETCH,Nr=Math.floor(7*tau*sr);
+  const out=new Float32Array(Ni+Nr);let ph=0,A=0;
+  for(let i=0;i<Ni;i++){const a=Math.pow(a0**4-K*i/sr/Ms,.25),om=a**-1.5,f=om/Math.PI/Ms;ph+=2*Math.PI*f/sr;A=Math.pow(om,2/3);out[i]=A*Math.sin(ph)*Math.min(1,i/(sr*.25))}
+  for(let i=0;i<Nr;i++){ph+=2*Math.PI*fr/sr;out[Ni+i]=A*Math.exp(-i/sr/tau)*Math.sin(ph)}
+  return out};
+$('mHear').onclick=()=>playBuf(synthMerger,$('mHear'),'Hear it');
+$('mSend').onclick=()=>{$('mass').value=(G.M*G.mf).toFixed(1);$('spin').value=Math.abs(G.af).toFixed(2);L.eco=false;update();goTo('lab')};
+
+/* ---------- Ringdown lab ---------- */
+const L={eco:false};const sc=$('scope');
+const echoDt=()=>4*Math.abs(Math.log(10**L.le))*L.M*MS;
+const sigLab=t=>{const M=L.M*MS,u=t/M,[w0,g0]=L.q0,[w1,g1]=L.q1;let h;
+  if(u<0){const v=-u;h=Math.exp(-v/18)*Math.cos(-(v*w0*.82)-v*v*.0009)*(.55+.45*Math.exp(-v/40))}
+  else h=Math.exp(-g0*u)*Math.cos(w0*u)+L.ot*Math.exp(-g1*u)*Math.cos(w1*u+1);
+  if(L.eco){const D=echoDt();for(let k=1;k<=6;k++){const tk=t-k*D;if(tk<-40*M)break;const sg=1+.55*k;
+    h+=Math.pow(-L.R,k)*Math.exp(-((tk/M)**2)/(2*(9*sg)**2))*Math.cos(w0*tk/M/Math.sqrt(sg)*1.05)*.9}}
+  return h};
+const drawLab=()=>{const [x,w,h]=fit(sc),M=L.M*MS,tA=-30*M,tB=L.eco?Math.max(140*M,echoDt()*3.6):140*M;
+  const X=t=>(t-tA)/(tB-tA)*w,mid=h*.5,amp=h*.25;
+  x.strokeStyle='#18304a';x.lineWidth=1;x.beginPath();x.moveTo(0,mid);x.lineTo(w,mid);x.moveTo(X(0),8);x.lineTo(X(0),h-8);x.stroke();
+  if(L.eco){x.setLineDash([3,5]);x.beginPath();for(let k=1;k<=6;k++){const p=X(k*echoDt());if(p>w)break;x.moveTo(p,14);x.lineTo(p,h-14)}x.stroke();x.setLineDash([])}
+  x.beginPath();for(let p=0;p<=w;p+=.75){const y=mid-Math.max(-1.9,Math.min(1.9,sigLab(tA+(tB-tA)*p/w)))*amp;p?x.lineTo(p,y):x.moveTo(p,y)}
+  x.strokeStyle=L.eco?'#ff8fa8':'#8be4ff';x.lineWidth=1.6;x.stroke();
+  if(L.eco){x.fillStyle='#8ea3b6';x.font='13px Hanken Grotesk, sans-serif';const p=X(echoDt());if(p<w-60)x.fillText('first echo',p+6,22)}
+  $('tmax').textContent=fmt(tB*1e3,tB*1e3<10?1:0)+' ms after merger'};
+const synthRing=sr=>{const M=L.M*MS,f0=L.q0[0]/(2*Math.PI*M),f1=L.q1[0]/(2*Math.PI*M),t0=M/L.q0[1]*STRETCH,t1=M/L.q1[1]*STRETCH,D=echoDt()*STRETCH,Ms=M*STRETCH;
+  const dur=Math.min(9,L.eco?D*6.5+8*t0:8*t0+.3),N=Math.floor(dur*sr),out=new Float32Array(N);
+  for(let i=0;i<N;i++){const t=i/sr;let v=Math.exp(-t/t0)*Math.sin(2*Math.PI*f0*t)+L.ot*Math.exp(-t/t1)*Math.sin(2*Math.PI*f1*t+1);
+    if(L.eco)for(let k=1;k<=6;k++){const tk=t-k*D;if(tk<-40*Ms)break;const sg=1+.55*k;v+=Math.pow(-L.R,k)*Math.exp(-((tk/Ms)**2)/(2*(9*sg)**2))*Math.cos(2*Math.PI*f0/Math.sqrt(sg)*1.05*tk)*.9}
+    out[i]=v*Math.min(1,i/(sr*.003))}
+  return out};
+$('lHear').onclick=()=>playBuf(synthRing,$('lHear'),'Play the ringdown');
+
+/* QNM plane */
+const qs=$('qnm');
+const SCH={l2:[[.37367,.08896],[.34671,.27391],[.30105,.47828],[.25150,.70514]],l3:[[.59944,.09270],[.58264,.28130],[.55168,.47909]]};
+const drawQ=()=>{const w=qs.clientWidth||600,h=qs.clientHeight||320,Lm=52,Rm=16,Tm=16,Bm=40,M=L.M*MS;
+  const X=v=>Lm+(v-.2)/.75*(w-Lm-Rm),Y=v=>Tm+v/.75*(h-Tm-Bm);
+  let s=`<line x1="${Lm}" y1="${Tm}" x2="${w-Rm}" y2="${Tm}" stroke="#18304a"/><line x1="${Lm}" y1="${Tm}" x2="${Lm}" y2="${h-Bm}" stroke="#18304a"/>`;
+  [.2,.4,.6,.8].forEach(v=>s+=`<text x="${X(v)}" y="${h-Bm+20}" fill="#8ea3b6" font-size="13" text-anchor="middle">${fmt(v/(2*Math.PI*M),0)}</text>`);
+  s+=`<text x="${w-Rm}" y="${h-4}" fill="#8ea3b6" font-size="13" text-anchor="end">frequency, Hz →</text><text x="${Lm-8}" y="${Tm+14}" fill="#8ea3b6" font-size="13" text-anchor="end">slow</text><text x="${Lm-8}" y="${h-Bm}" fill="#8ea3b6" font-size="13" text-anchor="end">fast</text>`;
+  [['l2','ℓ = 2, no spin'],['l3','ℓ = 3, no spin']].forEach(([k,lab])=>{const p=SCH[k];
+    s+=`<path d="${p.map((q,i)=>(i?'L':'M')+X(q[0])+' '+Y(q[1])).join('')}" stroke="#5f7890" stroke-opacity=".5" fill="none"/>`;
+    p.forEach((q,n)=>s+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${4-n*.5}" fill="#5f7890"/>`);
+    s+=`<text x="${X(p[p.length-1][0])+10}" y="${Y(p[p.length-1][1])+4}" fill="#5f7890" font-size="13">${lab}</text>`});
+  [0,1].forEach(n=>{let d='';for(let j=0;j<=.99;j+=.01){const q=kerr(j,n);d+=(j?'L':'M')+X(q[0])+' '+Y(q[1])}s+=`<path d="${d}" stroke="#8be4ff" stroke-opacity=".35" stroke-width="2" fill="none"/>`});
+  [L.q0,L.q1].forEach((q,n)=>s+=`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="${n?6:8}" fill="#8be4ff"><title>n = ${n}: ${fmt(q[0]/(2*Math.PI*M),0)} Hz, τ = ${fmt(M/q[1]*1e3,2)} ms</title></circle><text x="${X(q[0])+12}" y="${Y(q[1])+5}" fill="#e9f1f7" font-size="14">${n?'overtone n = 1':'your remnant, n = 0'}</text>`);
+  qs.innerHTML=s};
+const update=()=>{
+  L.M=+$('mass').value;L.j=+$('spin').value;L.ot=+$('ot').value;L.R=+$('refl').value;L.le=+$('eps').value;
+  L.q0=kerr(L.j,0);L.q1=kerr(L.j,1);
+  $('mOut').textContent=fmt(L.M,1)+' M☉';$('sOut').textContent=L.j.toFixed(2);$('otOut').textContent=L.ot.toFixed(2);$('rOut').textContent=L.R.toFixed(2);$('eOut').textContent='10^'+L.le+' M';
+  const M=L.M*MS;$('fN').textContent=fmt(L.q0[0]/(2*Math.PI*M),0);$('tN').textContent=fmt(M/L.q0[1]*1e3,2);
+  $('bBH').setAttribute('aria-pressed',!L.eco);$('bECO').setAttribute('aria-pressed',L.eco);$('ecoCtl').setAttribute('aria-disabled',!L.eco);
+  drawLab();drawQ()};
+$('bBH').onclick=()=>{L.eco=false;update()};$('bECO').onclick=()=>{L.eco=true;update()};
+['mass','spin','ot','refl','eps'].forEach(id=>$(id).addEventListener('input',update));
+const labRO=new ResizeObserver(()=>{drawLab();drawQ()});labRO.observe(sc);labRO.observe(qs);
+update();
+
+/* ---------- Detector view ---------- */
+const D2R=Math.PI/180,C=299792458;
+const DET={H:['Hanford',46.4551,-119.4077],L:['Livingston',30.5629,-90.7742],V:['Virgo',43.6314,10.5045]};
+const pos={};for(const k in DET){const la=DET[k][1]*D2R,lo=DET[k][2]*D2R;pos[k]=[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)].map(v=>v*6371e3)}
+const gmst=ms=>{const d=ms/864e5+2440587.5-2451545;return ((280.46061837+360.98564736629*d)%360+360)%360};
+const G0=gmst(Date.UTC(2015,8,14,9,50,45));
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const dir=(ra,de)=>{const l=(ra-G0)*D2R,d=de*D2R;return [Math.cos(d)*Math.cos(l),Math.cos(d)*Math.sin(l),Math.sin(d)]};
+const radec=n=>[((Math.atan2(n[1],n[0])/D2R+G0)%360+360)%360,Math.asin(Math.max(-1,Math.min(1,n[2])))/D2R];
+const ring=(A,B,dt)=>{const u0=sub(pos[B],pos[A]),Dm=Math.hypot(...u0),u=nrm(u0),ct=C*dt/Dm;if(Math.abs(ct)>1)return [];
+  const st=Math.sqrt(1-ct*ct),e1=nrm(Math.abs(u[2])<.9?crs(u,[0,0,1]):crs(u,[1,0,0])),e2=crs(u,e1),pts=[];
+  for(let i=0;i<=240;i++){const p=i/240*2*Math.PI;pts.push(radec(u.map((v,k)=>ct*v+st*(Math.cos(p)*e1[k]+Math.sin(p)*e2[k]))))}return pts};
+const moll=(ra,de)=>{const lon=(180-ra)*D2R,ph=de*D2R;let t=ph;for(let i=0;i<12;i++){const dn=2+2*Math.cos(2*t);if(Math.abs(dn)<1e-9)break;t-=(2*t+Math.sin(2*t)-Math.PI*Math.sin(ph))/dn}
+  return [2*Math.SQRT2/Math.PI*lon*Math.cos(t),Math.SQRT2*Math.sin(t)]};
+const imoll=(x,y)=>{if(Math.abs(y)>Math.SQRT2)return null;const t=Math.asin(y/Math.SQRT2),ph=Math.asin((2*t+Math.sin(2*t))/Math.PI),lon=Math.PI*x/(2*Math.SQRT2*Math.cos(t));if(Math.abs(lon)>Math.PI)return null;return [((180-lon/D2R)%360+360)%360,ph/D2R]};
+const sky=$('sky');let SRC=[115,-32];
+const STARS=Array.from({length:260},(_,i)=>{const r=Math.sin(i*12.9898)*43758.5453;const a=r-Math.floor(r),b=Math.sin(i*78.233)*43758.5453;return [a*360,Math.asin(2*(b-Math.floor(b))-1)/D2R,(Math.sin(i*3.7)+1)/2]});
+const drawSky=()=>{const w=sky.clientWidth||900,h=w/2+8;sky.setAttribute('height',h);sky.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const s=(w-8)/(4*Math.SQRT2),P=(ra,de)=>{const [x,y]=moll(ra,de);return [w/2+x*s,h/2-y*s]};
+  const line=(pts,attr)=>{let d='',last=null;pts.forEach(q=>{const [x,y]=P(q[0],q[1]);d+=(last===null||Math.abs(x-last)>w*.4?'M':'L')+x.toFixed(1)+' '+y.toFixed(1);last=x});return `<path d="${d}" fill="none" ${attr}/>`};
+  let o=`<ellipse cx="${w/2}" cy="${h/2}" rx="${2*Math.SQRT2*s}" ry="${Math.SQRT2*s}" fill="#06101d" stroke="#18304a"/>`;
+  STARS.forEach(([ra,de,b])=>{const [x,y]=P(ra,de);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.4+b*.9).toFixed(2)}" fill="#c9d7e3" opacity="${(.25+b*.5).toFixed(2)}"/>`});
+  for(let de=-60;de<=60;de+=30){const pts=[];for(let ra=0.01;ra<360;ra+=3)pts.push([ra,de]);o+=line(pts,'stroke="#18304a"')}
+  for(let ra=0;ra<360;ra+=30){const pts=[];for(let de=-89;de<=89;de+=3)pts.push([ra===180?179.99:ra,de]);o+=line(pts,'stroke="#18304a"')}
+  [6,12,18].forEach(hr=>{const [x,y]=P(hr*15,0);o+=`<text x="${x}" y="${y-6}" fill="#5f7890" font-size="13" text-anchor="middle">${hr}h</text>`});
+  for(let d=6.5;d<=7.41;d+=.1)o+=line(ring('H','L',d*1e-3),'stroke="#8be4ff" stroke-opacity=".22" stroke-width="3"');
+  o+=line(ring('H','L',6.9e-3),'stroke="#8be4ff" stroke-width="1.4"');
+  {const pts=ring('H','L',6.9e-3);const q=pts[Math.floor(pts.length*.62)];const [x,y]=P(q[0],q[1]);o+=`<text x="${x+8}" y="${y-8}" fill="#8be4ff" font-size="14" font-weight="600">GW150914 ring</text>`}
+  {const [x,y]=P(197.449,-23.384);o+=`<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#e9f1f7" stroke-width="1.5"/><text x="${x+9}" y="${y+18}" fill="#e9f1f7" font-size="13">GW170817 host, NGC 4993</text>`}
+  const n=dir(SRC[0],SRC[1]),t={};for(const k in pos)t[k]=-dot(n,pos[k])/C;
+  [['H','L'],['L','V'],['H','V']].forEach(([a,b])=>o+=line(ring(a,b,t[a]-t[b]),'stroke="#ff8fa8" stroke-width="1.3" stroke-dasharray="4 4" stroke-opacity=".9"'));
+  {const [x,y]=P(SRC[0],SRC[1]);o+=`<circle cx="${x}" cy="${y}" r="11" fill="#ff8fa8" fill-opacity=".18"/><circle cx="${x}" cy="${y}" r="4.5" fill="#ff8fa8"/><text x="${x+12}" y="${y-10}" fill="#ff8fa8" font-size="14" font-weight="600">your source</text>`}
+  sky.innerHTML=o;
+  const ord=Object.keys(t).sort((a,b)=>t[a]-t[b]);
+  $('arr').innerHTML=ord.map((k,i)=>`<span>${DET[k][0]}: <b>${i?'+'+fmt((t[k]-t[ord[0]])*1e3,1)+' ms':'first'}</b></span>`).join('')+`<span>Source at RA ${fmt(SRC[0]/15,1)}h, Dec ${fmt(SRC[1],0)}°</span>`;
+  sky._s=s;sky._w=w;sky._h=h};
+sky.addEventListener('click',e=>{const r=sky.getBoundingClientRect(),x=(e.clientX-r.left-sky._w/2)/sky._s,y=-(e.clientY-r.top-sky._h/2)/sky._s,q=imoll(x,y);if(q){SRC=q;drawSky()}});
+const skyRO=new ResizeObserver(drawSky);skyRO.observe(sky);
+
+const EV=[['GW150914','14 Sep 2015, first detection',67.6,.68],['GW170104','4 Jan 2017',57.8,.67],['GW170814','14 Aug 2017, first with three detectors',59.7,.72],['GW250114','14 Jan 2025, loudest to date',68.1,.68]];
+$('events').innerHTML=EV.map(([n,d,M,j],i)=>{const [wR,wI]=kerr(j,0),Ms=M*MS;return `<div class="er"><div><strong>${n}</strong><small>${d}</small></div><div class="v" data-l="Remnant, M☉">${fmt(M,1)}</div><div class="v" data-l="Spin">${fmt(j,2)}</div><div class="v" data-l="f₂₂₀, Hz">${fmt(wR/(2*Math.PI*Ms),0)}</div><div class="v" data-l="τ₂₂₀, ms">${fmt(Ms/wI*1e3,1)}</div><button class="btn" data-i="${i}">Ring it</button></div>`}).join('');
+$('events').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [,,M,j]=EV[+b.dataset.i];$('mass').value=M;$('spin').value=j;L.eco=false;update();goTo('lab')});
+
+
+/* ---------- Main loop ---------- */
+let last=performance.now(),cyc=0,wasPre=true,hudOff=false;
+const inst=$('inst');
+const loop=now=>{const dt=Math.min(100,now-last);last=now;
+  if(lenis)lenis.raf(now);
+  if(!document.hidden){const y=scrollY;
+    chapters(y,dt);
+    const ir=inst.getBoundingClientRect(),covered=ir.top<=0&&ir.bottom>=innerHeight;
+    if(vis.top){cyc=(cyc+dt/7000)%1;const tn=-1+1.35*cyc;if(wasPre&&tn>=0)pulse=1;wasPre=tn<0;drawGW(cyc)}
+    pulse*=Math.pow(.5,dt/700);
+    if(!covered){drawUni(now/1000,dt,y);drawStreaks(dt)}
+    const inInst=(ir.top<innerHeight*.5&&ir.bottom>innerHeight*.5)||(innerWidth<=700&&!['top','manifesto','contact'].includes(curId));if(inInst!==hudOff){hudOff=inInst;$('hud').style.opacity=inInst?0:1}
+    if(vis.warp)drawWarp(false);
+    if(vis.merger)drawMerger(dt);
+    if(fine)drawRing();
+  }
+  requestAnimationFrame(loop)};
+if(reduce){cyc=.78;G.t=G.tm*.9;const still=()=>{const y=scrollY;chapters(y,16);cam.d=camTarget(y)[0];drawGW(cyc);drawUni(8,1000,y);measure();hx=-999;px=null;drawWarp(true);drawMerger(0)};
+  setTimeout(still,50);addEventListener('resize',still);addEventListener('scroll',()=>requestAnimationFrame(still),{passive:true})}
+else requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
